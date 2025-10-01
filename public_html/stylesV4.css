@@ -1,0 +1,255 @@
+/* Importazione del font */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+
+/* Stili Generali */
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #F9FAFB;
+    color: #1F2937;
+    margin: 0;
+    padding: 0;
+}
+.container {
+    padding: 10px 20px;
+    max-width: 100%;
+    margin: 0 auto;
+    overflow-x: visible;
+}
+.page-list {
+    background-color: #FFF;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+h1 {
+    color: #111827;
+    font-weight: 600;
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+}
+.button {
+    padding: 15px 20px;
+    font-size: 1rem;
+    background-color: #3B82F6;
+    color: #FFF;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+.button:hover {
+    background-color: #2563EB;
+}
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+.table {
+    width: 100%;
+    min-width: 800px;
+    border-collapse: separate;
+    border-spacing: 0 15px;
+    margin-top: 30px;
+}
+.table thead th,
+.table tbody td {
+    padding: 15px;
+    text-align: left;
+    color: #374151;
+    border-bottom: 1px solid #E5E7EB;
+}
+.table thead th {
+    font-weight: 500;
+    color: #6B7280;
+    border-bottom: 2px solid #E5E7EB;
+}
+.table-hover tbody tr:hover {
+    background-color: #F3F4F6;
+}
+.pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+    list-style: none;
+    padding: 0;
+}
+.pagination .page-item {
+    margin: 0 5px;
+}
+.pagination .page-link {
+    color: #1F2937;
+    padding: 12px 18px;
+    text-decoration: none;
+    border-radius: 6px;
+    background-color: #FFF;
+    border: 1px solid #E5E7EB;
+    transition: all 0.3s;
+}
+.pagination .page-item.active .page-link {
+    background-color: #3B82F6;
+    color: #FFF;
+    border-color: #3B82F6;
+}
+.pagination .page-link:hover {
+    background-color: #E5E7EB;
+}
+@media (max-width: 768px) {
+    .container {
+        padding: 20px 10px;
+    }
+    h1 {
+        font-size: 2rem;
+    }
+    .table thead {
+        display: none;
+    }
+    .table, .table tbody, .table tr, .table td {
+        display: block;
+        width: 100%;
+    }
+    .table tr {
+        margin-bottom: 15px;
+    }
+    .table td {
+        text-align: right;
+        padding-left: 50%;
+        position: relative;
+    }
+    .table td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 15px;
+        width: 45%;
+        padding-right: 10px;
+        white-space: nowrap;
+        text-align: left;
+        font-weight: 500;
+        color: #6B7280;
+    }
+}
+@media (max-width: 480px) {
+    .container {
+        padding: 10px 5px;
+    }
+    h1 {
+        font-size: 1.5rem;
+    }
+    .table tr {
+        margin-bottom: 10px;
+    }
+    .table td {
+        padding-left: 40%;
+    }
+    .table td::before {
+        left: 10px;
+        width: 40%;
+    }
+    .button {
+        padding: 12px 15px;
+        font-size: 0.9rem;
+    }
+}
+@media (max-width: 320px) {
+    .table td {
+        padding-left: 35%;
+    }
+    .table td::before {
+        width: 35%;
+    }
+    .pagination .page-link {
+        padding: 10px 14px;
+    }
+}
+
+
+/* Tabelle */
+.table {
+    width: 100%;
+    min-width: 800px;
+    border-collapse: collapse; /* Cambiato a collapse per rimuovere lo spazio tra le righe */
+    margin-top: 20px; /* Ridotto lo spazio sopra la tabella */
+}
+
+.table thead th, .table tbody td {
+    padding: 10px; /* Ridotto il padding per una visualizzazione più compatta */
+    text-align: left;
+    color: #374151;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.table thead th {
+    font-weight: 500;
+    color: #6B7280;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #F3F4F6;
+}
+
+/* *********************************************************************/
+/* *********************************************************************/
+/* *********************************************************************/
+
+
+.navbar {
+    display: flex;
+    justify-content: flex-start; /* Allinea il contenuto della navbar a sinistra */
+}
+
+.navbar-nav {
+    margin-left: 0; /* Assicurati che non ci siano margini a sinistra */
+}
+
+.container {
+    max-width: 100%; /* Assicurati che il contenitore si estenda per l'intera larghezza */
+    padding-left: 30px; /* Aggiungi padding solo al contenuto interno, mantenendo il colore dello sfondo */
+    padding-right: 50px; /* Aggiungi padding solo al contenuto interno, mantenendo il colore dello sfondo */
+}
+
+
+.nav-link {
+    padding-top: 1px;  /* Regola il padding per i link nel menu */
+    padding-bottom: 8px;  /* Regola il padding per i link nel menu */
+    font-size: 1rem;  /* Puoi anche ridurre la dimensione del font se necessario */
+}
+
+.navbar-collapse {
+    justify-content: flex-start !important; /* Allinea il menu a sinistra */
+}
+
+.footer {
+    background-color: #343a40;
+    padding: 20px 0;
+}
+
+.footer a {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.footer a:hover {
+    color: #adb5bd; /* Colore grigio chiaro al passaggio del mouse */
+}
+
+.whatsapp-icon {
+    color: #25D366; /* Verde tipico di WhatsApp */
+    margin-right: 8px;
+    font-size: 1.2rem; /* Dimensione leggermente più grande per evidenziare l'icona */
+}
+
+.whatsapp-link:hover .whatsapp-icon {
+    color: #1ebe57; /* Colore verde più scuro al passaggio del mouse */
+}
+
+/* Gestione della visualizzazione su dispositivi mobili */
+@media (max-width: 768px) {
+    .footer p {
+        margin-bottom: 10px;
+    }
+    .footer .text-center {
+        text-align: center;
+    }
+    .footer .text-md-left {
+        text-align: center;
+    }
+}

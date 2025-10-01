@@ -1,0 +1,34 @@
+{% macro getField(field, kode_vars) %}
+    {% import 'partials/form-field-inputs.html' as inputs %}
+    {% if field.type %}
+    <div class="{{ field.row_css_class|default('col-12 col-lg-6') }}">
+        {% if field.type == 'input' %}
+            {{ inputs.input( field.label, field.name, field.value, field.css_class, field.required, field.readonly, field.html_type|default('text'), field.help_text, field.append, field.min, field.autocomplete, field.datepicker ) }}
+        {% endif %}
+
+        {% if field.type == 'select' %}
+            {{ inputs.select( field.label, field.name, field.css_class, field.required, field.readonly, field.options, field.help_text, field.multiselect ) }}
+        {% endif %}
+
+        {% if field.type == 'textarea' %}
+        {{ inputs.textarea( field.label, field.name, field.value, field.css_class, field.required, field.readonly, field.help_text ) }}
+        {% endif %}
+
+        {% if field.type == 'checkbox' %}
+        {{ inputs.checkbox( field.label, field.name, field.css_class, field.required, field.readonly, field.value, field.help_text, field.checked ) }}
+        {% endif %}
+
+        {% if field.type == 'file' %}
+        {{ inputs.file( field.label, field.name, field.value, field.css_class, field.required, field.readonly, field.help_text, field.accept, field.multiple, field.upload_max_size, field.file_limit, field.files, kode_vars.base_url ) }}
+        {% endif %}
+
+        {% if field.type == 'wysiwyg' %}
+        {{ inputs.wysiwyg( field.label, field.name, field.value, field.css_class, field.required, field.readonly, field.help_text ) }}
+        {% endif %}
+
+        {% if field.type == 'multiselect' %}
+        {{ inputs.multiselect( field.type, field.label, field.name, field.value, field.required, field.readonly, field.options, field.help_text, kode_vars, field.input_type ) }}
+        {% endif %}
+    </div>
+    {% endif %}
+{% endmacro %}

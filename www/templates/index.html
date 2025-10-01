@@ -1,0 +1,244 @@
+{% extends "partials/layout.html" %}
+
+{% block content %}
+	<div class="mb-4">
+		<h2 class="mb-3">Ultimi preventivi</h2>
+		{% if page_content.quotes %}
+			<div class="table-responsive">
+				<table class="table table-striped table-hover">
+					<thead class="thead-light">
+					<tr>
+						<th>Codice</th>
+						<th>Data</th>
+						<th>Cliente</th>
+						{% if page_content.user_role==1 %}
+						<th>Partner</th>
+						{% endif %}
+						<th>Supporto</th>
+						<th class="text-center" width="160">Azioni</th>
+					</tr>
+					</thead>
+					<tbody>
+					{% for recovery in page_content.quotes %}
+					<tr>
+						<td>
+							<strong>{{ recovery.code }}</strong>
+						</td>
+						<td>
+							{% if recovery.date_created %}
+							{{ recovery.date_created | date("d/m/Y") }}
+							{% endif %}
+						</td>
+						<td>
+							{{ recovery.nicename }}
+						</td>
+						{% if page_content.user_role==1 %}
+						<td>{{ recovery.reseller_nicename }}</td>
+						{% endif %}
+						<td>
+							{{ recovery.device_family }} ({{ recovery.device }})
+						</td>
+						<td class="text-center">
+							<div class="btn-group btn-group-sm" role="group">
+								<a href="{{ kode_vars.base_url }}preventivi/modifica/{{ recovery.id }}/" class="btn btn-secondary">Modifica</a>
+							</div>
+						</td>
+					</tr>
+					{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		{% else %}
+			<div class="alert alert-warning" role="alert">
+				Nessun risultato presente in archivio.
+			</div>
+		{% endif %}
+	</div>
+	<div class="mb-4">
+		<h2 class="mb-3">Ultimi recuperi</h2>
+		{% if page_content.recoveries %}
+		<div class="table-responsive">
+			<table class="table table-striped table-hover">
+				<thead class="thead-light">
+				<tr>
+					<th>Codice</th>
+					<th>Data</th>
+					<th>Cliente</th>
+					{% if page_content.user_role==1 %}
+					<th>Partner</th>
+					{% endif %}
+					<th>Supporto</th>
+					<th>Stato</th>
+					<th class="text-center" width="160">Azioni</th>
+				</tr>
+				</thead>
+				<tbody>
+				{% for recovery in page_content.recoveries %}
+				<tr>
+					<td>
+						{% if not recovery.raid %}
+							<strong>{{ recovery.code }}</strong>
+						{% else %}
+							<strong class="text-primary">{{ recovery.code }}</strong>
+						{% endif %}
+					</td>
+					<td>
+						{% if recovery.date_created %}
+						{{ recovery.date_created | date("d/m/Y") }}
+						{% endif %}
+					</td>
+					<td>
+						{{ recovery.nicename | raw }}
+					</td>
+					{% if page_content.user_role==1 %}
+					<td>{{ recovery.reseller_nicename | raw }}</td>
+					{% endif %}
+					<td>
+						{{ recovery.device_family }} ({{ recovery.device }})
+					</td>
+					{% if page_content.status!=1 %}
+					<th>
+						{% if recovery.status_id==8 %}
+						<span class="badge badge-warning">{{ recovery.status }}</span>
+						{% endif %}
+						{% if recovery.status_id==5 %}
+						<span class="badge badge-warning">{{ recovery.status }}</span>
+						{% endif %}
+						{% if recovery.status_id==9 %}
+						<span class="badge badge-success">{{ recovery.status }}</span>
+						{% endif %}
+						{% if recovery.status_id==10 or recovery.status_id==11 %}
+						<span class="badge badge-danger">{{ recovery.status }}</span>
+						{% endif %}
+						{% if recovery.status_id!=5 and recovery.status_id!=8 and recovery.status_id!=9 and recovery.status_id!=10 and recovery.status_id!=11 %}
+						<span class="badge badge-primary">{{ recovery.status }}</span>
+						{% endif %}
+					</th>
+					{% endif %}
+					<td class="text-center">
+						<div class="btn-group btn-group-sm" role="group">
+							<a href="{{ kode_vars.base_url }}recuperi/modifica/{{ recovery.id }}/" class="btn btn-secondary">Modifica</a>
+						</div>
+					</td>
+				</tr>
+				{% endfor %}
+				</tbody>
+			</table>
+		</div>
+		{% else %}
+		<div class="alert alert-warning" role="alert">
+			Nessun risultato presente in archivio.
+		</div>
+		{% endif %}
+	</div>
+	<div class="mb-4">
+		<h2 class="mb-3">Statistiche</h2>
+		<div class="row">
+			<div class="col-12 mb-3">
+				<div class="row">
+					<div class="col-12 col-lg-4">
+						<div class="input-group mb-2">
+							<div class="input-group-prepend">
+								<div class="input-group-text">Dal</div>
+							</div>
+							<input type="text" name="stats_from" id="stats_from" value="{{ page_content.stats.from }}" class="form-control stats-date" autocomplete="none">
+						</div>
+					</div>
+					<div class="col-12 col-lg-4">
+						<div class="input-group mb-2">
+							<div class="input-group-prepend">
+								<div class="input-group-text">Al</div>
+							</div>
+							<input type="text" name="stats_to" id="stats_to" value="{{ page_content.stats.to }}" class="form-control stats-date" autocomplete="none">
+						</div>
+					</div>
+					<div class="col-12 col-lg-4">
+						<button class="btn btn-primary filter-stats">Filtra</button>
+					</div>
+				</div>
+				<script>
+					require(["jquery", "datepicker", "domReady!"], function($) {
+						var datepickerFrom = $('#stats_from').datepicker({
+							language: 'it'
+						}).data('datepicker');
+
+						var datepickerTo = $('#stats_to').datepicker({
+							language: 'it',
+							maxDate: new Date('{{ "now"|date("Y/m/d") }}')
+						}).data('datepicker');
+
+						$('.stats-date').each(function(){
+							if( $(this).val() ){
+								var date = $(this).val().split('/');
+								$(this).data('datepicker').selectDate( new Date( date[2] + '/' + date[1] + '/' + date[0] ) );
+							}
+						});
+
+						$('.stats-date').on('change', function() {
+							if( $(this).val() ){
+								var date = $(this).val().split('/');
+								$(this).data('datepicker').selectDate( new Date( date[2] + '/' + date[1] + '/' + date[0] ) );
+							}
+						});
+
+						datepickerFrom.update('maxDate', datepickerTo.selectedDates[0]);
+						datepickerTo.update('minDate', datepickerFrom.selectedDates[0]);
+
+						datepickerFrom.update('onSelect', function(){
+							datepickerTo.update('minDate', datepickerFrom.selectedDates[0]);
+						});
+						datepickerTo.update('onSelect', function(){
+							datepickerFrom.update('maxDate', datepickerTo.selectedDates[0]);
+						});
+
+						$('.filter-stats').on('click', function(e){
+							e.preventDefault();
+
+							var $this = $(this),
+								date_from = datepickerFrom.selectedDates[0].getDate() + '/' + (datepickerFrom.selectedDates[0].getMonth()+1) + '/' + datepickerFrom.selectedDates[0].getFullYear(),
+								date_to = datepickerTo.selectedDates[0].getDate() + '/' + (datepickerTo.selectedDates[0].getMonth()+1) + '/' + datepickerTo.selectedDates[0].getFullYear();
+
+							if(date_from && date_to){
+								$this.prepend('<span class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>');
+
+								$.ajax({
+									url: '{{ kode_vars.ajax_url }}',
+									type: "POST",
+									cache: false,
+									data: {
+										'action': 'get_stats',
+										'date_from': date_from,
+										'date_to': date_to
+									},
+									dataType: 'json',
+									success: function (response) {
+										if(response.success){
+											$('#stat_opened').text(response.data.opened);
+											$('#stat_closed_positive').text(response.data.closed_positive);
+											$('#stat_closed_negative').text(response.data.closed_negative);
+										}
+										else{
+											alert('Errore');
+										}
+									},
+									complete: function(){
+										$this.find('.spinner-border').remove();
+									}
+								});
+							}
+						});
+					});
+				</script>
+			</div>
+			<div class="col-12 col-lg-4">
+				<h4>Recuperi aperti<br><span class="badge badge-primary mt-2" id="stat_opened">{{ page_content.stats.opened }}</span></h4>
+			</div>
+			<div class="col-12 col-lg-4">
+				<h4>Recuperi chiusi positivi<br><span class="badge badge-success mt-2" id="stat_closed_positive">{{ page_content.stats.closed_positive }}</span></h4>
+			</div>
+			<div class="col-12 col-lg-4">
+				<h4>Recuperi chiusi negativi<br><span class="badge badge-danger mt-2" id="stat_closed_negative">{{ page_content.stats.closed_negative }}</span></h4>
+			</div>
+		</div>
+	</div>
+{% endblock %}

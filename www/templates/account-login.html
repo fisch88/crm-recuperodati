@@ -1,0 +1,47 @@
+{% extends "partials/layout.html" %}
+
+{% block content %}
+	<div class="login">
+		<div class="container">
+			<div class="row">
+				<div class="col-lg-4 offset-lg-4">
+					<form id="login_form" class="form-login" method="post" autocomplete="off">
+						<h1 class="h3 mb-3 font-weight-normal">{{ page_title }}</h1>
+
+						{% if page_content.login_response and not page_content.login_response.success %}
+							<div class="alert alert-danger" role="alert">
+								{{ page_content.login_response.message }}
+							</div>
+						{% endif %}
+
+						<label for="inputEmail" class="sr-only">Email</label>
+						<input type="email" id="inputEmail" name="email" class="form-control" placeholder="Il tuo indirizzo email" required autofocus autocomplete="none">
+
+						<label for="inputCode" class="sr-only">Codice recupero</label>
+						<input type="text" id="inputCode" name="code" class="form-control mb-3" placeholder="Il codice del tuo recupero" required autocomplete="none">
+
+						<button class="btn btn-lg btn-primary btn-block" type="submit">Accedi</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+	<script src="https://www.google.com/recaptcha/api.js?render={{ kode_vars.recaptcha_site }}"></script>
+	<script>
+		require(["jquery", "domReady!"], function($) {
+			var $form = $('#login_form');
+
+			$form.submit(function(e) {
+				if( !$form.find('input[name=g-recaptcha-response]').length ) {
+					e.preventDefault();
+					grecaptcha.ready(function () {
+						grecaptcha.execute('{{ kode_vars.recaptcha_site }}', {action: 'login'}).then(function (token) {
+							$form.prepend('<input type="hidden" name="g-recaptcha-response" value="' + token + '">');
+							$form.submit();
+						});
+					});
+				}
+			});
+		});
+	</script>
+{% endblock %}

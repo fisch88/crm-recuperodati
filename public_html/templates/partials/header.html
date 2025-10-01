@@ -1,0 +1,41 @@
+<header class="header mb-4">
+
+		<link rel="stylesheet" href="/styles.css">
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+	<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+		<img src="/logo.png" alt="Logo" class="logo">
+			<a class="navbar-brand" href="{{ kode_vars.base_url }}">{{ site_vars.name }}</a>
+			<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar">
+				<span class="navbar-toggler-icon"></span>
+			</button>
+
+			<div class="collapse navbar-collapse" id="navbar">
+				<ul class="navbar-nav ml-auto">
+					{% for page in kode_pages %}
+						{% if not page.hidden %}
+							{% if not page.children or (page.children.0.hidden and page.children|length==1) %}
+								<li class="nav-item{% if page.url==kode_page.page %} active{% endif %}">
+									<a class="nav-link" href="{{ page.url|e }}">{{ page.name|e }}</a>
+								</li>
+							{% else %}
+								<li class="nav-item dropdown{% if page.url==kode_page.page %} active{% endif %}">
+									<a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">{{ page.name|e }}</a>
+									<div class="dropdown-menu">
+										{% for child in page.children %}
+											{% if not child.hidden %}
+												<a class="dropdown-item{% if child.url==kode_page.child %} active{% endif %}" href="{{ child.url|e }}">{{ child.name|e }}</a>
+											{% endif %}
+										{% endfor %}
+									</div>
+								</li>
+							{% endif %}
+						{% endif %}
+					{% endfor %}
+				</ul>
+			</div>
+		</div>
+	</nav>
+</header>

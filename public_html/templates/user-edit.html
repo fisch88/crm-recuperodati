@@ -1,0 +1,91 @@
+{% extends "partials/layout.html" %}
+
+{% block content %}
+	{% include 'partials/form.html' %}
+	<script>
+		require(["jquery", "domReady!"], function($) {
+			var showFields = function(){
+				var usergroup = $('#usergroup_id').val();
+
+				if( usergroup==1 ){
+					$('#fieldset_password').show();
+					$('#password').attr('required', 'true');
+					$('#password_repeat').attr('required', 'true');
+
+					$('#field_parent_id').hide();
+					$('#fieldset_discount').hide();
+					$('#parent_id').removeAttr('required');
+				}
+				else if( usergroup==2 ){
+					$('#fieldset_password').show();
+					$('#password').attr('required', 'true');
+					$('#password_repeat').attr('required', 'true');
+
+					$('#field_parent_id').hide();
+					$('#fieldset_discount').show();
+					$('#parent_id').removeAttr('required');
+				}
+				else if( usergroup==4 ){
+					$('#fieldset_password').hide();
+					$('#password').removeAttr('required');
+					$('#password_repeat').removeAttr('required');
+
+					$('#field_parent_id').hide();
+					$('#fieldset_discount').hide();
+					$('#parent_id').removeAttr('required');
+				}
+				else{
+					$('#fieldset_password').hide();
+					$('#password').removeAttr('required');
+					$('#password_repeat').removeAttr('required');
+
+					$('#field_parent_id').show();
+					$('#fieldset_discount').hide();
+					$('#parent_id').attr('required', 'true');
+				}
+
+				if($('#password').hasClass('edit_password')){
+					$('#password').removeAttr('required');
+					$('#password_repeat').removeAttr('required');
+				}
+			};
+
+			showFields();
+
+			$('#usergroup_id').on('change', function(){
+				showFields();
+			});
+
+			$('#page_form').on('submit', function(e){
+				if($('#fieldset_password').is(':visible') && ($('#password').attr('required') || $('#password').hasClass('edit_password'))) {
+					var error = false,
+						errorMsg = '';
+
+					if (!$('#password').val() && !$('#password_repeat').val()) {
+						return;
+					}
+
+					if ($('#password').val() != $('#password_repeat').val()) {
+						error = true;
+						errorMsg += 'Il campo ripeti password deve coincidere con il campo password.';
+					}
+
+					var uppercase = new RegExp('@[A-Z]@'),
+						lowercase = new RegExp('@[a-z]@'),
+						number = new RegExp('@[0-9]@'),
+						specialChars = new RegExp('@[^\w]@');
+
+					if (!uppercase || !lowercase || !number || !specialChars || $('#password').val().length < 8) {
+						error = true;
+						errorMsg += 'La password deve contenere almeno 8 caratteri, una maiuscola, un numero e un carattere speciale.';
+					}
+
+					if (error) {
+						e.preventDefault();
+						alert(errorMsg);
+					}
+				}
+			});
+		});
+	</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{
+  "paths":{
+    "src": "./assets/",
+    "dest": "./dist/",
+    "styles": {
+      "src": "styles/",
+      "dest": "css/"
+    },
+    "scripts": {
+      "src": "scripts/",
+      "dest": "js/"
+    },
+    "images": {
+      "src": "images/",
+      "dest": "images/"
+    },
+    "fonts": {
+      "src": "fonts/",
+      "dest": "fonts/"
+    },
+    "iconfont": {
+      "src": "iconsfont/",
+      "dest": "fonts/"
+    }
+  },
+  "dependencies": {
+    "styles": {
+      "files": [
+        "./assets/styles/main.scss"
+      ],
+      "filename": "main.css"
+    },
+    "scripts": {
+      "files": [
+      ],
+      "filename": "main.js"
+    }
+  }
+}

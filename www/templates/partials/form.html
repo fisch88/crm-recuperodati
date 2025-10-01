@@ -1,0 +1,74 @@
+{% import 'partials/form-field.html' as fieldMacro %}
+{% include 'partials/form-messages.html' %}
+
+<div class="page-form">
+    <form id="page_form" action="{{ page_content.form.action }}" method="post" class="needs-validation" novalidate autocomplete="off">
+
+        <input type="hidden" name="save_data" value="1">
+
+        <div class="alert alert-light text-right" role="alert" style="padding: 0;">
+            * Campi obbligatori
+        </div>
+
+        {% for fieldset in page_content.form.fieldset %}
+        <fieldset{% if fieldset.id %} id="{{ fieldset.id }}"{% endif %} class="mb-4">
+            <legend>{{ fieldset.legend }}</legend>
+            <div class="row">
+                {% for field in fieldset.fields %}
+                    {{ fieldMacro.getField( field, kode_vars ) }}
+                {% endfor %}
+            </div>
+        </fieldset>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary btn-lg">{{ page_content.form.submit_label }}</button>
+    </form>
+    <script>
+        require(["jquery", "domReady!"], function($) {
+            var formHasChanged = false,
+                submitted = false;
+
+            window.onbeforeunload = function (e) {
+                if (formHasChanged && !submitted) {
+                    var message = "Le modifiche apportate potrebbero non essere salvate.", e = e || window.event;
+                    if (e) {
+                        e.returnValue = message;
+                    }
+                    return message;
+                }
+            };
+
+            $('input, select, textarea').on('change', function(e){
+                formHasChanged = true;
+            });
+
+            $('#page_form').on('submit', function(){
+                submitted = true;
+            });
+        });
+
+        // Example starter JavaScript for disabling form submissions if there are invalid fields
+        (function() {
+            'use strict';
+            window.addEventListener('load', function() {
+                // Fetch all the forms we want to apply custom Bootstrap validation styles to
+                var forms = document.getElementsByClassName('needs-validation');
+                // Loop over them and prevent submission
+                var validation = Array.prototype.filter.call(forms, function(form) {
+                    form.addEventListener('submit', function(event) {
+                        if (form.checkValidity() === false) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            alert('Compilare tutti i campi obbligatori');
+                        }
+                        form.classList.add('was-validated');
+
+                        setTimeout(function () {
+
+                        }, 1500);
+                    }, false);
+                });
+            }, false);
+        })();
+    </script>
+</div>

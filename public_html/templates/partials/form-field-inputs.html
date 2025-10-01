@@ -1,0 +1,347 @@
+{% macro input(label, name, value, class, required, readonly, type, help_text, append, min, autocomplete, datepicker) %}
+	{% if type!='hidden' %}
+		<div id="field_{{ name }}" class="form-group{% if readonly %} readonly{% endif %}">
+			<label for="{{ name }}">{{ label }}{% if required %} *{% endif %}</label>
+	{% endif %}
+			{% if append %}
+				<div class="input-group">
+			{% endif %}
+			<input type="{{ type|default('text') }}" name="{{ name }}" id="{{ name }}" value="{{ value|raw }}" class="form-control {{ class }}"{% if required %} required{% endif %}{% if readonly %} readonly{% endif %}{% if type=="number"%}  step="0.01" min="{{ min|default('0') }}"{% endif %} autocomplete="none">
+			{% if append %}
+					<div class="input-group-append">
+						<span class="input-group-text">{{ append }}</span>
+					</div>
+				</div>
+			{% endif %}
+		{% if help_text %}
+			<small class="form-text text-muted">{{ help_text }}</small>
+		{% endif %}
+	{% if type!='hidden' %}
+		</div>
+	{% endif %}
+	{% if autocomplete %}
+	<script>
+		require(["jquery", "bootstrapTypeahead", "domReady!"], function($) {
+			$('#{{ name }}').typeahead({
+				autoSelect: false,
+				selectOnBlur: false,
+				source: [{% for item in autocomplete %}"{{ item.name }}",{% endfor %}]
+			});
+		});
+	</script>
+	{% endif %}
+	{% if datepicker %}
+	<script>
+		require(["jquery", "datepicker", "domReady!"], function($) {
+			$('#{{ name }}').datepicker({
+				language: 'it'
+			});
+
+			if( $('#{{ name }}').val() ){
+				var date = $('#{{ name }}').val().split('/');
+				$('#{{ name }}').data('datepicker').selectDate( new Date( date[2] + '/' + date[1] + '/' + date[0] ) );
+			}
+		});
+	</script>
+	{% endif %}
+{% endmacro %}
+{% macro textarea(label, name, value, class, required, readonly, help_text) %}
+	<div id="field_{{ name }}" class="form-group{% if readonly %} readonly{% endif %}">
+		<label for="{{ name }}">{{ label }}{% if required %} *{% endif %}</label>
+		<textarea name="{{ name }}" id="{{ name }}" class="form-control {{ class }}"{% if required %} required{% endif %}{% if readonly %} readonly{% endif %}{% if disabled %} disabled{% endif %}>{{ value|raw }}</textarea>
+		{% if help_text %}
+			<small class="form-text text-muted">{{ help_text }}</small>
+		{% endif %}
+	</div>
+{% endmacro %}
+{% macro select(label, name, class, required, readonly, options, help_text, multiselect) %}
+<div id="field_{{ name }}" class="form-group{% if readonly %} readonly{% endif %}">
+	<label for="{{ name }}">{{ label }}{% if required %} *{% endif %}</label>
+	<select name="{{ name }}{% if multiselect %}[]{% endif %}" id="{{ name }}" class="form-control {{ class }}"{% if required %} required{% endif %}{% if readonly %} readonly{% endif %}{% if disabled %} disabled{% endif %}{% if multiselect %} multiple{% endif %}>
+		{% for option in options %}
+		<option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>
+		{% endfor %}
+	</select>
+	{% if help_text %}
+	<small class="form-text text-muted">{{ help_text }}</small>
+	{% endif %}
+</div>
+{% endmacro %}
+{% macro checkbox(label, name, class, required, readonly, value, help_text, checked) %}
+<div id="field_{{ name }}" class="form-group{% if readonly %} readonly{% endif %}">
+	<div class="custom-control custom-checkbox">
+		<input type="checkbox" class="custom-control-input {{ class }}" id="{{ name }}" name="{{ name }}" value="{{ value|raw }}"{% if required %} required{% endif %}{% if readonly %} readonly{% endif %}{% if disabled %} disabled{% endif %}{% if checked %} checked{% endif %}>
+		<label class="custom-control-label" for="{{ name }}">{{ label }}{% if required %} *{% endif %}</label>
+	</div>
+	{% if help_text %}
+	<small class="form-text text-muted">{{ help_text }}</small>
+	{% endif %}
+</div>
+{% endmacro %}
+{% macro file(label, name, value, class, required, readonly, help_text, accept, multiple, upload_max_size, file_limit, files, base_url) %}
+<div id="field_{{ name }}" class="form-group{% if readonly %} readonly{% endif %}">
+	<label for="{{ name }}">{{ label }}{% if required %} *{% endif %}</label>
+	{% if not (files and file_limit==1) %}
+	<div class="custom-file">
+		<input type="file" name="{{ name }}{% if multiple %}[]{% endif %}" id="{{ name }}" class="custom-file-input {{ class }}"{% if required %} required{% endif %}{% if readonly %} readonly{% endif %}{% if disabled %} disabled{% endif %}{% if accept %} accept="{{ accept }}"{% endif %}{% if multiple %} multiple{% endif %} autocomplete="none">
+		<label for="{{ name }}" class="custom-file-label">Seleziona file</label>
+	</div>
+	{% if help_text %}
+	<small class="form-text text-muted">{{ help_text }}</small>
+	{% endif %}
+	{% endif %}
+</div>
+
+{% if files %}
+<div id="{{ name }}_filelist" class="mb-4">
+	<ul class="list-group list-group-flush{% if readonly %} readonly{% endif %}">
+		{% for file in files %}
+		<li class="list-group-item">
+			<a href="{{ base_url }}download/{{ file.id }}/{{ file.name }}" target="_blank">{{ file.name }}</a>
+			<a href="#/" class="badge badge-danger badge-pill ml-3 cancel">Cancella</a>
+			<input type="checkbox" id="file_{{ file.id }}_cancel" name="file_{{ file.id }}_cancel" class="d-none">
+		</li>
+		{% endfor %}
+	</ul>
+</div>
+{% endif %}
+<script>
+	require(["jquery", "bootstrapCustomFileInput", "domReady!"], function($, bsCustomFileInput) {
+		bsCustomFileInput.init();
+
+		{% if upload_max_size %}
+			$('#{{ name }}').on('change', function() {
+				$this = $(this);
+				$.each(this.files, function(key, item){
+					if(item.size>{{ upload_max_size }}){
+						alert('File "' + item.name + '" troppo grande');
+						$this.val('');
+
+						return false;
+					}
+				});
+			});
+		{% endif %}
+
+		{% if files %}
+			$('#{{ name }}_filelist .cancel').on('click', function(e){
+				e.preventDefault();
+
+				var $this = $(this);
+
+				$this.closest('.list-group-item').toggleClass('list-group-item-danger');
+				if( $this.closest('.list-group-item').find('input').is(':checked') ){
+					$this.closest('.list-group-item').find('input').prop('checked', false).trigger('change');
+				}
+				else{
+					$this.closest('.list-group-item').find('input').prop('checked', true).trigger('change');
+				}
+			});
+		{% endif %}
+	});
+</script>
+{% endmacro %}
+{% macro wysiwyg(label, name, value, class, required, readonly, help_text) %}
+<div id="field_{{ name }}" class="form-group{% if readonly %} readonly{% endif %}">
+	<label for="{{ name }}">{{ label }}{% if required %} *{% endif %}</label>
+	{% if not readonly %}
+		<textarea name="{{ name }}" id="{{ name }}" class="form-control {{ class }}"{% if required %} required{% endif %}{% if readonly %} readonly{% endif %}{% if disabled %} disabled{% endif %}>{{ value|raw }}</textarea>
+		{% if help_text %}
+		<small class="form-text text-muted">{{ help_text }}</small>
+		{% endif %}
+		<script>
+			require(["ckeditor", "domReady!"], function(ClassicEditor) {
+				ClassicEditor
+					.create( document.querySelector( '#{{ name }}' ), {
+						toolbar: [ 'bold', 'italic', 'link', 'bulletedList', 'numberedList' ],
+					} )
+					.then( editor => {
+						console.log( editor );
+					} )
+					.catch( error => {
+						console.error( error );
+					}
+				);
+			});
+		</script>
+	{% else %}
+		<div>{{ value|raw }}</div>
+	{% endif %}
+</div>
+{% endmacro %}
+{% macro multiselect(type,label, name, value, required, readonly, options, help_text, kode_vars, input_type) %}
+<div id="field_{{ name }}" class="form-group{% if readonly %} readonly{% endif %}">
+	<label for="{{ name }}">{{ label }}{% if required %} *{% endif %}</label>
+	<table class="table table-striped mb-3" id="{{ name }}_table">
+		<tbody>
+			{% for option in options %}
+				<tr>
+					<td>
+						<div class="custom-control custom-checkbox">
+							<input type="{{ input_type }}" class="custom-control-input" id="{{ name }}_{{ option.value }}" name="{{ name }}{% if input_type=='checkbox' %}[]{% endif %}" value="{{ option.value }}"{% if option.selected %} checked{% endif %} {% if readonly %} readonly{% endif %}{% if disabled %} disabled{% endif %}{% if required %} required{% endif %} autocomplete="none">
+							<label class="custom-control-label" for="{{ name }}_{{ option.value }}">{{ option.label | raw }}</label>
+						</div>
+					</td>
+					<td class="text-right">
+						<button type="button" class="btn btn-danger btn-sm multiselect-delete" data-field="{{ name }}" data-id="{{ option.value }}">Cancella</button>
+					</td>
+				</tr>
+			{% endfor %}
+			{% if not readonly %}
+			<tr>
+				<td>
+					<input type="text" class="form-control" id="{{ name }}_new" name="{{ name }}_new" autocomplete="none">
+				</td>
+				<td class="text-right">
+					<button type="button" class="btn btn-secondary btn-sm multiselect-add" data-field="{{ name }}">Aggiungi</button>
+				</td>
+			</tr>
+			{% endif %}
+		</tbody>
+	</table>
+	{% if help_text %}
+	<small class="form-text text-muted">{{ help_text }}</small>
+	{% endif %}
+</div>
+<script>
+	require(["jquery", "domReady!"], function($) {
+		var bindMultiselect_{{ name }} = function(){
+			$('#{{ name }}_table').find('input[type=checkbox]').off('change');
+			$('#{{ name }}_table').find('input[type=checkbox]').on('change', function(){
+				if($('#{{ name }}_table').find('input[type=checkbox]:checked').length==0){
+					$('#{{ name }}_table').find('input[type=checkbox]').attr('required', 'true');
+				}
+				else{
+					$('#{{ name }}_table').find('input[type=checkbox]').removeAttr('required');
+				}
+			});
+
+			$('#{{ name }}_table').find('.multiselect-add').off('click');
+			$('#{{ name }}_table').find('.multiselect-add').on('click', function(e){
+				e.preventDefault();
+
+				var $this = $(this);
+
+				if(!$('#' + $this.data('field') + '_new').val()){
+					alert('Inserire un valore');
+					return;
+				}
+
+				$this.prepend('<span class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>');
+
+				$.ajax({
+					url: '{{ kode_vars.ajax_url }}',
+					type: "POST",
+					cache: false,
+					data: {
+						'action': 'set_multiselect',
+						'field': $this.data('field'),
+						'value': $('#' + $this.data('field') + '_new').val(),
+					},
+					dataType: 'json',
+					success: function (response) {
+						if(response.success) {
+							if (response.data) {
+								var checkedInputs = $('#{{ name }}_table').find('input:checked');
+
+								$('#{{ name }}_table').find('tr').not($('#{{ name }}_table').find('tr').last()).remove();
+
+								for(var i=0; i<response.data.length; i++) {
+									var newTr = $('<tr />'),
+											checked = '';
+
+									checkedInputs.each(function(){
+										if($(this).attr('value')==response.data[i].value){
+											checked = 'checked';
+										}
+									});
+
+									newTr.html('<td>' +
+											'<div class="custom-control custom-checkbox">' +
+											'<input type="{{ input_type }}" class="custom-control-input" id="{{ name }}_' + response.data[i].value + '" name="{{ name }}{% if input_type=='checkbox' %}[]{% endif %}" value="' + response.data[i].value + '" ' + checked + ' {% if readonly %} readonly{% endif %}{% if disabled %} disabled{% endif %} autocomplete="none">' +
+									'<label class="custom-control-label" for="{{ name }}_' + response.data[i].value + '">' + response.data[i].label + '</label>' +
+									'</div>' +
+									'</td>' +
+									'<td class="text-right">' +
+									'<button type="button" class="btn btn-danger btn-sm multiselect-delete" data-field="{{ name }}" data-id="' + response.data[i].value + '">Cancella</button>' +
+									'</td>');
+									$('#{{ name }}_table').find('tbody').prepend(newTr);
+								}
+								bindMultiselect_{{ name }}();
+							}
+						}
+					},
+					complete: function(){
+						$('#' + $this.data('field') + '_new').val('');
+						$this.find('.spinner-border').remove();
+					}
+				});
+			});
+
+			$('#{{ name }}_table').find('.multiselect-delete').off('click');
+			$('#{{ name }}_table').find('.multiselect-delete').on('click', function(e){
+				e.preventDefault();
+
+				var $this = $(this);
+
+				$this.prepend('<span class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>');
+
+				$.ajax({
+					url: '{{ kode_vars.ajax_url }}',
+					type: "POST",
+					cache: false,
+					data: {
+						'action': 'delete_multiselect',
+						'field': $this.data('field'),
+						'id': $this.data('id')
+					},
+					dataType: 'json',
+					success: function (response) {
+						if(response.success){
+							if (response.data) {
+								var checkedInputs = $('#{{ name }}_table').find('input:checked');
+
+								$('#{{ name }}_table').find('tr').not($('#{{ name }}_table').find('tr').last()).remove();
+
+								for(var i=0; i<response.data.length; i++) {
+									var newTr = $('<tr />'),
+										checked = '';
+
+									checkedInputs.each(function(){
+										if($(this).attr('value')==response.data[i].value){
+											checked = 'checked';
+										}
+									});
+
+									newTr.html('<td>' +
+											'<div class="custom-control custom-checkbox">' +
+											'<input type="{{ input_type }}" class="custom-control-input" id="{{ name }}_' + response.data[i].value + '" name="{{ name }}{% if input_type=='checkbox' %}[]{% endif %}" value="' + response.data[i].value + '" ' + checked + ' {% if readonly %} readonly{% endif %}{% if disabled %} disabled{% endif %} autocomplete="none">' +
+									'<label class="custom-control-label" for="{{ name }}_' + response.data[i].value + '">' + response.data[i].label + '</label>' +
+									'</div>' +
+									'</td>' +
+									'<td class="text-right">' +
+									'<button type="button" class="btn btn-danger btn-sm multiselect-delete" data-field="{{ name }}" data-id="' + response.data[i].value + '">Cancella</button>' +
+									'</td>');
+									$('#{{ name }}_table').find('tbody').prepend(newTr);
+								}
+								bindMultiselect_{{ name }}();
+							}
+						}
+					},
+					complete: function(){
+						$this.find('.spinner-border').remove();
+					}
+				});
+			});
+		};
+
+		bindMultiselect_{{ name }}();
+		if($('#{{ name }}_table').find('input[type=checkbox]:checked').length==0){
+			$('#{{ name }}_table').find('input[type=checkbox]').attr('required', 'true');
+		}
+		else{
+			$('#{{ name }}_table').find('input[type=checkbox]').removeAttr('required');
+		}
+	});
+</script>
+{% endmacro %}

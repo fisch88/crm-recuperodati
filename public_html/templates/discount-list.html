@@ -1,0 +1,82 @@
+{% extends "partials/layout.html" %}
+
+{% block content %}
+	{% include 'partials/form-messages.html' %}
+
+	<div class="page-list">
+		<div class="text-right mb-4">
+			<div class="btn-toolbar mb-3" role="toolbar" aria-label="Toolbar with button groups" style="justify-content: flex-end">
+				<div class="btn-group mr-2" role="group" aria-label="First group">
+					<a href="{{ kode_page.child }}nuovo/" class="btn btn-secondary">Crea nuovo</a>
+				</div>
+			</div>
+		</div>
+		{% if page_content.discounts %}
+			<div class="table-responsive">
+				<table class="table table-striped table-hover">
+					<thead class="thead-light">
+					<tr>
+						<th>Nome</th>
+						<th class="text-center">Da</th>
+						<th class="text-center">A</th>
+						<th class="text-center">Valore</th>
+						<th class="text-center" width="300">Azioni</th>
+					</tr>
+					</thead>
+					<tbody>
+					{% for discount in page_content.discounts %}
+					<tr>
+						<td>
+							<strong>{{ discount.name }}</strong>
+						</td>
+						<td class="text-center">
+							{{ discount.dfrom }}
+						</td>
+						<td class="text-center">
+							{{ discount.dto }}
+						</td>
+						<td class="text-center">
+							{{ discount.dvalue / 100 }}%
+						</td>
+						<td class="text-center">
+							<div class="btn-group btn-group-sm" role="group">
+								<a href="{{ kode_vars.base_url }}scontistica/modifica/{{ discount.id }}/" class="btn btn-secondary">Modifica</a>
+								<a href="{{ kode_vars.base_url }}scontistica/cancella/{{ discount.id }}/" class="btn btn-danger">Elimina</a>
+							</div>
+						</td>
+					</tr>
+					{% endfor %}
+					</tbody>
+				</table>
+			</div>
+
+			{% if page_content.total_no_of_pages>1 %}
+				<nav aria-label="Page navigation example">
+					<ul class="pagination">
+						{% if page_content.page_no>1 %}
+						<li class="page-item">
+							<a class="page-link" href="{{ kode_page.child }}?page={{ page_content.page_no-1 }}{% if page_content.search %}&s={{ page_content.search }}{% endif %}" aria-label="Previous">
+								<span aria-hidden="true">&laquo;</span>
+							</a>
+						</li>
+						{% endif %}
+						{% for i in 1..page_content.total_no_of_pages %}
+							<li class="page-item{% if i==page_content.page_no %} active{% endif %}"><a class="page-link" href="{{ kode_page.child }}?page={{ i }}{% if page_content.search %}&s={{ page_content.search }}{% endif %}">{{ i }}</a></li>
+						{% endfor %}
+						{% if page_content.page_no<page_content.total_no_of_pages %}
+							<li class="page-item">
+								<a class="page-link" href="{{ kode_page.child }}?page={{ page_content.page_no+1 }}{% if page_content.search %}&s={{ page_content.search }}{% endif %}" aria-label="Next">
+									<span aria-hidden="true">&raquo;</span>
+								</a>
+							</li>
+						{% endif %}
+					</ul>
+				</nav>
+			{% endif %}
+		{% else %}
+			<div class="alert alert-warning" role="alert">
+				Nessun risultato presente in archivio.
+			</div>
+		{% endif %}
+	</div>
+{% endblock %}

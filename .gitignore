@@ -1,0 +1,33 @@
+# PDF (qualsiasi cartella)
+*.pdf
+*.PDF
+
+# File di configurazione / segreti
+**/conf.php
+**/conf_old.php
+.env
+.env.*
+
+# Cartelle di upload (sia www che public_html, e in generale)
+www/uploads/
+public_html/uploads/
+**/uploads/
+
+# Dipendenze / cache / log / backup comuni
+/vendor/
+*.log
+/cache/
+/tmp/
+/storage/
+*.sql
+*.sqlite
+*.db
+*.zip
+*.tar.gz
+*.iso
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

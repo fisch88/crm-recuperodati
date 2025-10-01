@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="stylesheet" href="/styles.css">
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>{{ kode_page.name }} - {{ site_vars.name }}</title>
+
+		<meta name="robots" content="NOODP">
+		<meta name="msnbot" content="NOODP">
+		<meta name="googlebot" content="NOODP">
+
+		<meta name="description" content=""/>
+
+		<link rel="dns-prefetch" href="//fonts.googleapis.com">
+		<link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
+		<link rel="dns-prefetch" href="//stackpath.bootstrapcdn.com">
+		<link rel="dns-prefetch" href="//cdn.jsdelivr.net">
+
+		<script>
+			var assets_path = '{{ kode_vars.assets_path }}';
+		</script>
+		<script src="{{ kode_vars.assets_path }}js/config.js"></script>
+		<script src="{{ kode_vars.assets_path }}js/require.js"></script>
+
+		<link href="{{ kode_vars.assets_path }}dist/css/main.min.css" rel="stylesheet">
+		<link href="//fonts.googleapis.com/css?family=Open+Sans:400|Noto+Serif:400" rel="stylesheet">
+
+		<link rel="icon" type="image/png" href="{{ kode_vars.assets_path }}favicon/favicon-32x32.png" sizes="32x32">
+		<link rel="icon" type="image/png" href="{{ kode_vars.assets_path }}favicon/favicon-16x16.png" sizes="16x16">
+		<link rel="manifest" href="{{ kode_vars.assets_path }}favicon/manifest.json">
+		<link rel="mask-icon" href="{{ kode_vars.assets_path }}favicon/safari-pinned-tab.svg" color="#8effc8">
+		<link rel="shortcut icon" href="{{ kode_vars.assets_path }}favicon/favicon.ico">
+		<meta name="msapplication-config" content="{{ kode_vars.assets_path }}favicon/browserconfig.xml">
+		<meta name="theme-color" content="#8effc8">
+	</head>
+	<body>
+		{% block header %}
+			{% include 'partials/header.html' %}
+		{% endblock %}
+
+		<div class="container mb-3">
+			{% block pagetitle %}
+				<h1 class="display-4 mb-4">{{ kode_page.name }}</h1>
+			{% endblock %}
+			{% block content %}{% endblock %}
+		</div>
+		
+		{% block footer %}
+			{% include 'partials/footer.html' %}
+		{% endblock %}
+	</body>
+</html>

@@ -1,0 +1,78 @@
+body{
+	-webkit-font-smoothing: antialiased;
+}
+
+.wrapper{
+	position: relative;
+	max-width: 2560px;
+	margin: 0 auto;
+}
+
+.container-fluid{
+	max-width: 2560px;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+::selection {
+	background: $primary;
+	color: #fff;
+	opacity: 1;
+}
+::-moz-selection {
+	background: $primary;
+	color: #fff;
+	opacity: 1;
+}
+
+/* Prevents img without src to appear */
+img:not([src]) {
+    visibility: hidden;
+}
+img[data-src],
+img[data-srcset] {
+  display: block;
+  min-height: 1px;
+}
+
+.slick{
+	.slick-slide{
+		outline: none;
+	}
+}
+
+@include media-breakpoint-up(sm) {
+}
+
+@include media-breakpoint-up(md) {
+}
+
+@include media-breakpoint-up(lg) {
+}
+
+@include media-breakpoint-up(xl) {
+}
+
+@media (min-width: 1360px){
+	.container {
+		max-width: 1300px;
+	}
+}
+
+@media (min-width: 1460px){
+	.container {
+		max-width: 1400px;
+	}
+}
+
+@media (min-width: 1560px){
+	.container {
+		max-width: 1500px;
+	}
+}
+
+@media only screen and (min--moz-device-pixel-ratio: 2),
+only screen and (-o-min-device-pixel-ratio: 2/1),
+only screen and (-webkit-min-device-pixel-ratio: 2),
+only screen and (min-device-pixel-ratio: 2) {
+}

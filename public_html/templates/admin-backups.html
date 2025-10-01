@@ -1,0 +1,55 @@
+{% extends "partials/layout.html" %}
+
+{% block content %}
+  {% include 'partials/form-messages.html' %}
+
+  <div class="page-list">
+    <div class="text-right mb-4">
+      <div class="btn-toolbar" role="toolbar" style="justify-content: flex-end;">
+        <div class="btn-group" role="group">
+          <a href="{{ kode_vars.base_url }}admin/backups/trigger" class="btn btn-primary">
+            Esegui backup ora
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {% if page_content.backups %}
+      <div class="table-responsive">
+        <table class="table table-striped table-hover">
+          <thead class="thead-light">
+            <tr>
+              <th>File</th>
+              <th class="text-right">Size (KB)</th>
+              <th>Data</th>
+              <th class="text-center" width="200">Azioni</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in page_content.backups %}
+              <tr>
+                <td>{{ b.name }}</td>
+                <td class="text-right">{{ b.size }}</td>
+                <td>{{ b.date|date("d/m/Y H:i") }}</td>
+                <td class="text-center">
+                  <div class="btn-group btn-group-sm" role="group">
+                    <a href="{{ kode_vars.base_url }}admin/backups/restore/{{ b.name }}" class="btn btn-success">
+                      Ripristina
+                    </a>
+                    <a href="{{ kode_vars.base_url }}admin/backups/delete/{{ b.name }}" class="btn btn-danger">
+                      Elimina
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="alert alert-info" role="alert">
+        Nessun backup disponibile.
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

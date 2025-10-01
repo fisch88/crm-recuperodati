@@ -1,0 +1,40 @@
+{% extends "partials/layout.html" %}
+
+{% block content %}
+	{% include 'partials/form.html' %}
+	<script>
+		require(["jquery", "domReady!"], function($) {
+			$('#page_form').on('submit', function(e){
+				if($('#current_password').val() || $('#password').val() || $('#password_repeat').val()) {
+					var error = false,
+						errorMsg = '';
+
+					if (!($('#current_password').val() && $('#password').val() && $('#password_repeat').val())) {
+						error = true;
+						errorMsg += 'Si prega di compilare tutti i campi password.';
+					}
+
+					if ($('#password').val() != $('#password_repeat').val()) {
+						error = true;
+						errorMsg += 'Il campo ripeti password deve coincidere con il campo password.\n\n';
+					}
+
+					var uppercase = new RegExp('@[A-Z]@'),
+						lowercase = new RegExp('@[a-z]@'),
+						number = new RegExp('@[0-9]@'),
+						specialChars = new RegExp('@[^\w]@');
+
+					if (!uppercase || !lowercase || !number || !specialChars || $('#password').val().length < 8) {
+						error = true;
+						errorMsg += 'La password deve contenere almeno 8 caratteri, una maiuscola, un numero e un carattere speciale.';
+					}
+
+					if (error) {
+						e.preventDefault();
+						alert(errorMsg);
+					}
+				}
+			});
+		});
+	</script>
+{% endblock %}

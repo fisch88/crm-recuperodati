@@ -1,0 +1,21 @@
+@import "common/variables";
+
+@import "./node_modules/bootstrap/scss/bootstrap.scss";
+
+@import "common/mixins";
+@import "common/fonts";
+@import "common/iconsfont";
+
+@import "common/global";
+
+@import "components/datepicker";
+@import "components/slick";
+@import "components/typeaheadjs";
+
+@import "components/buttons";
+@import "components/forms";
+@import "components/modals";
+
+@import "layouts/header";
+@import "layouts/footer";
+@import "layouts/pages";

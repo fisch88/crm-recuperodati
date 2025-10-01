@@ -1,0 +1,1227 @@
+{% extends "partials/layout.html" %}
+
+{% block content %}
+	{% import 'partials/form-field.html' as fieldMacro %}
+	{% include 'partials/form-messages.html' %}
+
+	
+	<div class="page-form">
+		{% if page_content.recovery %}
+			<h2 class="mb-4">
+				{{ page_content.recovery.recovery_no }}
+			</h2>
+		{% endif %}
+		<form id="page_form" action="{{ page_content.form.action }}" enctype="multipart/form-data" method="post" class="needs-validation" novalidate autocomplete="off">
+			<input type="hidden" name="save_data" value="1">
+
+			{% if page_content.recovery %}
+				<div class="row mb-4">
+					<div class="col-12 col-lg-6"><small>
+						{% if page_content.recovery.recovery_created %}
+							Creato il:
+							{{ page_content.recovery.recovery_created | date("d/m/Y H:i:s") }}
+						{% endif %}
+					</small></div>
+					<div class="col-12 col-lg-6 text-lg-right"><small>
+						{% if page_content.recovery.recovery_modified %}
+							Ultima modifica:
+							{{ page_content.recovery.recovery_modified | date("d/m/Y H:i:s") }}
+						{% endif %}
+					</small></div>
+				</div>
+			{% endif %}
+<div class="row">
+  {% if page_content.recovery.status_list %}
+    <div class="col-12 col-xl-4 order-xl-2">
+      {# — GRUPPO 1: stati “passati” (hanno status.date) — #}
+      <ul class="list-group mb-4">
+        {% for status in page_content.recovery.status_list if status.date is not empty %}
+          {% if page_content.current_user.usergroup_id == 1 %}
+            <li class="list-group-item
+                        {% if not status.active %} list-group-item-light{% endif %}
+                        {% if status.active and status.id not in [10,11] %} list-group-item-success{% endif %}
+                        {% if status.active and status.id in [10,11] %} list-group-item-danger{% endif %}
+                        d-flex justify-content-between align-items-center">
+              {% if status.id == 1 %}
+                <span>{{ status.label }}</span>
+                <input type="checkbox" class="d-none"
+                       name="recovery_status[{{ status.id }}]"
+                       id="status_{{ status.id }}">
+              {% else %}
+                <div class="custom-control custom-checkbox">
+                  <input type="checkbox" class="custom-control-input"
+                         name="recovery_status[{{ status.id }}]"
+                         id="status_{{ status.id }}"
+                         checked>
+                  <label class="custom-control-label" for="status_{{ status.id }}">
+                    {{ status.label }}
+                  </label>
+                </div>
+              {% endif %}
+              <span class="badge badge-light badge-pill">
+                {{ status.date|date("d/m/Y H:i") }}
+              </span>
+            </li>
+          {% else %}
+            <li class="list-group-item
+                        {% if not status.active %} list-group-item-light{% endif %}
+                        {% if status.active %} list-group-item-success{% endif %}
+                        d-flex justify-content-between align-items-center">
+              <span>{{ status.label }}</span>
+              <span class="badge badge-light badge-pill">
+                {{ status.date|date("d/m/Y H:i") }}
+              </span>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+
+      <hr>
+
+      {# — GRUPPO 2: stati “mai usati” (status.date vuoto) — #}
+      <ul class="list-group mb-4">
+        {% for status in page_content.recovery.status_list if status.date is empty %}
+          {% if page_content.current_user.usergroup_id == 1 %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              {% if status.id == 1 %}
+                <span>{{ status.label }}</span>
+                <input type="checkbox" class="d-none"
+                       name="recovery_status[{{ status.id }}]"
+                       id="status_{{ status.id }}">
+              {% else %}
+                <div class="custom-control custom-checkbox">
+                  <input type="checkbox" class="custom-control-input"
+                         name="recovery_status[{{ status.id }}]"
+                         id="status_{{ status.id }}">
+                  <label class="custom-control-label" for="status_{{ status.id }}">
+                    {{ status.label }}
+                  </label>
+                </div>
+              {% endif %}
+            </li>
+          {% else %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span>{{ status.label }}</span>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+
+      {# — BOTTONI MAIL / STAMPA / LOG — #}
+      {% if page_content.current_user.usergroup_id == 1 %}
+        <div class="custom-control custom-checkbox text-right mb-2">
+          <input type="checkbox" class="custom-control-input"
+                 name="status_sendmail_customer"
+                 id="status_sendmail_customer">
+          <label class="custom-control-label" for="status_sendmail_customer">
+            Invia avviso via mail al cliente
+          </label>
+        </div>
+        <div class="custom-control custom-checkbox text-right mb-4">
+          <input type="checkbox" class="custom-control-input"
+                 name="status_sendmail_owner"
+                 id="status_sendmail_owner">
+          <label class="custom-control-label" for="status_sendmail_owner">
+            Invia avviso via mail al partner
+          </label>
+        </div>
+
+        <div class="text-right mb-4">
+          <a href="{{ kode_vars.base_url }}{% if status.id==1 %}preventivi{% else %}recupero{% endif %}/download/{{ page_content.recovery.recovery_id }}/summary.pdf?t={{ page_content.timestamp }}"
+             class="btn btn-secondary mr-2 update-timestamp" target="_blank">
+            Stampa riepilogo
+          </a>
+          {% if page_content.logs %}
+            <button type="button" class="btn btn-secondary" data-toggle="modal" data-target="#logModal">
+              Vedi log
+            </button>
+          {% endif %}
+        </div>
+
+        {% if page_content.logs %}
+          {# qui rimane il codice del modal #}
+        {% endif %}
+
+      {% elseif page_content.recovery %}
+        <div class="text-right mb-4">
+          <a href="{{ kode_vars.base_url }}{% if status.id==1 %}preventivi{% else %}recupero{% endif %}/download/{{ page_content.recovery.recovery_id }}/summary.pdf?t={{ page_content.timestamp }}"
+             class="btn btn-secondary update-timestamp">
+            Stampa riepilogo
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {# — INIZIO COLONNA PRINCIPALE DEI TAB — #}
+    <!-- qui continuano i nav-tabs… -->
+
+				<div class="col-12{% if page_content.recovery %} col-xl-8 order-xl-1{% endif %}">
+					<ul class="nav nav-tabs" id="myTab" role="tablist">
+						<li class="nav-item">
+							<a class="nav-link active" id="associazione-tab" data-toggle="tab" href="#associazione" role="tab" aria-controls="associazione" aria-selected="true">Associazione</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link" id="composizione-tab" data-toggle="tab" href="#composizione" role="tab" aria-controls="composizione" aria-selected="false">Composizione</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link" id="prezzi-tab" data-toggle="tab" href="#prezzi" role="tab" aria-controls="prezzi" aria-selected="false">Prezzi</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link" id="questionario-tab" data-toggle="tab" href="#questionario" role="tab" aria-controls="questionario" aria-selected="false">Questionario</a>
+						</li>
+						{% if page_content.recovery and page_content.current_user.usergroup_id==1 %}
+							<li class="nav-item">
+								<a class="nav-link" id="laboratorio-tab" data-toggle="tab" href="#laboratorio" role="tab" aria-controls="laboratorio" aria-selected="false">Laboratorio esterno</a>
+							</li>
+						{% endif %}
+						{% if page_content.recovery %}
+							<li class="nav-item">
+								<a class="nav-link" id="contratti-tab" data-toggle="tab" href="#contratti" role="tab" aria-controls="contratti" aria-selected="false">Preventivo e contratti</a>
+							</li>
+						{% endif %}
+						{% if page_content.recovery %}
+							<li class="nav-item">
+								<a class="nav-link" id="file-tab" data-toggle="tab" href="#file" role="tab" aria-controls="file" aria-selected="false">File</a>
+							</li>
+						{% endif %}
+					</ul>
+					<div class="tab-content" id="myTabContent">
+						<div class="tab-pane fade show active" id="associazione" role="tabpanel" aria-labelledby="associazione-tab">
+							<fieldset class="mt-4">
+								<legend class="mb-4">{{ page_content.form.fieldset_associazione.legend }}</legend>
+								{% for card in page_content.form.fieldset_associazione.card %}
+									{% if card.label and card.fields %}
+										<div class="card mb-4">
+											<div class="card-header">
+												{{ card.label }}
+											</div>
+											<div class="card-body">
+												<div class="row">
+													{% for field in card.fields %}
+														{{ fieldMacro.getField( field, kode_vars ) }}
+													{% endfor %}
+												</div>
+											</div>
+										</div>
+									{% endif %}
+								{% endfor %}
+								<div class="row mt-4">
+								<div class="col-12 col-lg-6">
+									<div class="card mb-4">
+									<div class="card-header">Dettagli cliente</div>
+									<div class="card-body">
+										<div id="customer_data"></div>
+									</div>
+									</div>
+								</div>
+								<div class="col-12 col-lg-6">
+									<div class="card mb-4">
+									<div class="card-header">Dettagli partner</div>
+									<div class="card-body">
+										<div id="partner_data"></div>
+									</div>
+									</div>
+								</div>
+								</div>
+							</fieldset>
+						</div>
+						
+						<div class="tab-pane fade" id="composizione" role="tabpanel" aria-labelledby="composizione-tab">
+							<fieldset class="mt-4">
+								<legend class="mb-4">{{ page_content.form.fieldset_composizione.legend }}</legend>
+								{% for card in page_content.form.fieldset_composizione.card %}
+								<div class="card mb-4">
+									<div class="card-header">
+										{{ card.label }}
+									</div>
+									<div class="card-body">
+										<div class="row">
+											{% for field in card.fields %}
+											{{ fieldMacro.getField( field, kode_vars ) }}
+											{% endfor %}
+										</div>
+									</div>
+								</div>
+								{% endfor %}
+							</fieldset>
+						</div>
+						<div class="tab-pane fade" id="prezzi" role="tabpanel" aria-labelledby="prezzi-tab">
+							<fieldset class="mt-4">
+								<legend class="mb-4">{{ page_content.form.fieldset_prezzi.legend }}</legend>
+								{% for card in page_content.form.fieldset_prezzi.card %}
+								<div class="card mb-4">
+									<div class="card-header">
+										{{ card.label }}
+									</div>
+									<div class="card-body">
+										<div class="table-responsive">
+											<table class="table table-bordered table-striped">
+												<thead class="thead-light">
+													<tr>
+														<th>Prezzo</th>
+														<th class="text-center" width="200">Partner</th>
+														<th class="text-center" width="200">Cliente</th>
+													</tr>
+												</thead>
+												<tbody>
+													{% for field in card.fields %}
+														<tr>
+															<td>{{ field.label }}</td>
+															{% for subfield in field.subfields %}
+																<td class="text-center">
+																	<div class="row no-gutters">
+																		{{ fieldMacro.getField( subfield, kode_vars ) }}
+																	</div>
+																</td>
+															{% endfor %}
+														</tr>
+													{% endfor %}
+												</tbody>
+											</table>
+										</div>
+										<small>
+											Tutti i prezzi sono IVA esclusa<!--<br>* In caso di recupero negativo il prezzo addebitato sarà di
+											<div class="d-inline-flex ml-2" style="width: 150px;">
+												{{ fieldMacro.getField( card.extra_fields_1, kode_vars ) }}
+											</div>-->
+										</small>
+										<div class="row mt-4">
+											{{ fieldMacro.getField( card.extra_fields_2, kode_vars ) }}
+										</div>
+									</div>
+								</div>
+								{% endfor %}
+							</fieldset>
+						</div>
+						<div class="tab-pane fade" id="questionario" role="tabpanel" aria-labelledby="questionario-tab">
+							<fieldset class="mt-4">
+								<legend class="mb-4">{{ page_content.form.fieldset_questionario.legend }}</legend>
+								{% for card in page_content.form.fieldset_questionario.card %}
+								<div class="card mb-4">
+									<div class="card-header">
+										{{ card.label }}
+									</div>
+									<div class="card-body">
+										<div class="row">
+											{% for field in card.fields %}
+											{{ fieldMacro.getField( field, kode_vars ) }}
+											{% endfor %}
+										</div>
+									</div>
+								</div>
+								{% endfor %}
+							</fieldset>
+						</div>
+						{% if page_content.recovery and page_content.current_user.usergroup_id==1 %}
+							<div class="tab-pane fade" id="laboratorio" role="tabpanel" aria-labelledby="laboratorio-tab">
+								<fieldset class="mt-4">
+									<legend class="mb-4">{{ page_content.form.fieldset_laboratorio_esterno.legend }}</legend>
+									{% for card in page_content.form.fieldset_laboratorio_esterno.card %}
+										{% if card.label and card.fields %}
+											<div class="card mb-4">
+												<div class="card-header">
+													{{ card.label }}
+												</div>
+												<div class="card-body">
+													<div class="row">
+														{% for field in card.fields %}
+															{{ fieldMacro.getField( field, kode_vars ) }}
+														{% endfor %}
+														{% if card.label=='Laboratorio esterno' and page_content.recovery %}
+															<div class="col-12 col-lg-6">
+																<label>Documentazione inviata il</label>
+																<div class="form-group">
+																		<span id="{{ card.sendto }}_sent_date">
+																			{% if card.sent_date %}
+																				{{ card.sent_date | date("d/m/Y") }}
+																			{% endif %}
+																		</span>
+																	<div class="btn-group btn-group-sm" role="group">
+																		<a href="#/" class="btn btn-primary pdf-send" data-send="{{ card.attachment_type }}" data-target="{{ card.sendto }}">Invia</a>
+																		{% if card.attachment.id %}
+																			<a href="#/" class="btn btn-secondary pdf-recreate" data-id="{{ card.attachment.id }}" data-type="{{ card.attachment.type }}">Rigenera</a>
+																			<a href="{{ kode_vars.base_url }}download/{{ card.attachment.id }}/{{ card.attachment.name }}?t={{ page_content.timestamp }}" class="btn btn-primary update-timestamp" target="_blank">Scarica</a>
+																		{% else %}
+																			<a href="{{ kode_vars.base_url }}recupero/download/{{ page_content.recovery.recovery_id }}/{{ card.attachment_type }}.pdf?t={{ page_content.timestamp }}" class="btn btn-primary update-timestamp" target="_blank">Scarica</a>
+																		{% endif %}
+																	</div>
+																</div>
+															</div>
+														{% endif %}
+													</div>
+												</div>
+											</div>
+										{% endif %}
+									{% endfor %}
+								</fieldset>
+							</div>
+						{% endif %}
+						{% if page_content.recovery %}
+							<div class="tab-pane fade" id="contratti" role="tabpanel" aria-labelledby="contratti-tab">
+								<fieldset class="mt-4">
+									<legend class="mb-4">{{ page_content.form.fieldset_contratti.legend }}</legend>
+									{% for card in page_content.form.fieldset_contratti.card %}
+									<div class="card mb-4 {{ card.css_class }}">
+										<div class="card-header">
+											{{ card.label }}
+										</div>
+										<div class="card-body">
+											<div class="row">
+												<div class="col-12 col-lg-6">
+													<label>Modello</label>
+													{% for attachment in card.attachments %}
+														<div class="form-group">
+															<div class="btn-group btn-group-sm" role="group">
+																{% if attachment.id %}
+																	<a href="#/" class="btn btn-secondary pdf-recreate" data-id="{{ attachment.id }}" data-type="{{ attachment.type }}">Rigenera</a>
+																	<a href="{{ kode_vars.base_url }}download/{{ attachment.id }}/{{ attachment.name }}?t={{ page_content.timestamp }}" class="btn btn-primary update-timestamp" target="_blank">Scarica</a>
+																{% else %}
+																	<a href="{{ kode_vars.base_url }}recupero/download/{{ page_content.recovery.recovery_id }}/{{ card.attachment_type }}.pdf?t={{ page_content.timestamp }}" class="btn btn-primary update-timestamp" target="_blank">Scarica</a>
+																{% endif %}
+															</div>
+														</div>
+													{% endfor %}
+													{% if not card.attachments %}
+														<div class="form-group">
+															<div class="btn-group btn-group-sm" role="group">
+																<a href="{{ kode_vars.base_url }}recupero/download/{{ page_content.recovery.recovery_id }}/{{ card.attachment_type }}.pdf?t={{ page_content.timestamp }}" class="btn btn-primary update-timestamp" target="_blank">Scarica</a>
+															</div>
+														</div>
+													{% endif %}
+												</div>
+												<div class="col-12 col-lg-6">
+													<label>Inviato il</label>
+													<div class="form-group">
+														<span id="{{ card.sendto }}_sent_date">
+															{% if card.sent_date %}
+																{{ card.sent_date | date("d/m/Y") }}
+															{% endif %}
+														</span>
+														<div class="btn-group btn-group-sm" role="group">
+															<a href="#/" class="btn btn-primary pdf-send" data-send="{{ card.attachment_type }}" data-target="{{ card.sendto }}">Invia email</a>
+														</div>
+													</div>
+												</div>
+												{% for field in card.fields %}
+												{{ fieldMacro.getField( field, kode_vars ) }}
+												{% endfor %}
+											</div>
+										</div>
+									</div>
+									{% endfor %}
+								</fieldset>
+							</div>
+						{% endif %}
+						{% if page_content.recovery %}
+							<div class="tab-pane fade" id="file" role="tabpanel" aria-labelledby="file-tab">
+								<fieldset class="mt-4">
+									<legend class="mb-4">{{ page_content.form.fieldset_file.legend }}</legend>
+									{% for card in page_content.form.fieldset_file.card %}
+									<div class="card mb-4">
+										<div class="card-header">
+											{{ card.label }}
+										</div>
+										<div class="card-body">
+											<div class="row">
+												{% for field in card.fields %}
+												{{ fieldMacro.getField( field, kode_vars ) }}
+												{% endfor %}
+											</div>
+										</div>
+									</div>
+									{% endfor %}
+								</fieldset>
+							</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+
+			<div class="alert alert-light mt-4" role="alert" style="padding: 0;">
+
+				<p><strong>* Campi obbligatori</strong></p>
+			</div>
+
+			<div class="mt-4">
+				<div class="btn-group" role="group">
+					<button type="submit" class="btn btn-primary" id="save_data">{{ page_content.form.submit_label }}</button>
+				</div>
+			</div>
+		</form>
+	</div>
+	<script>
+		require(["jquery", "domReady!"], function($) {
+			//
+			// updateCustomers
+			//
+
+			var updateCustomers = function(user_id, selected_id){
+				if(!$('#recovery_owner').attr('readonly')) {
+					$('#recovery_owner').attr('disabled', true);
+				}
+				if(!$('#recovery_customer').attr('readonly')) {
+					$('#recovery_customer').attr('disabled', true);
+				}
+
+				$.ajax({
+					url: '{{ kode_vars.ajax_url }}',
+					type: "POST",
+					cache: false,
+					data: {
+						'action': 'get_reseller_customers',
+						'user_id': user_id,
+						'selected_id': selected_id
+					},
+					dataType: 'json',
+					success: function (response) {
+						if(response.success){
+							$('#recovery_customer option').remove();
+							if(response.data.length){
+								$.each(response.data, function(index, key){
+									var selected = '';
+									if(key.selected){
+										selected = 'selected';
+									}
+									$('#recovery_customer').append('<option value="' + key.value  + '" ' + selected + '>' + key.label  + '</option>');
+								});
+							}
+						}
+						else{
+							alert('Errore');
+						}
+					},
+					complete: function(){
+						if(!$('#recovery_owner').attr('readonly')) {
+							$('#recovery_owner').removeAttr('disabled');
+						}
+						if(!$('#recovery_customer').attr('readonly')) {
+							$('#recovery_customer').removeAttr('disabled');
+						}
+					}
+				});
+			};
+
+			{% if page_content.current_user.usergroup_id==1 %}
+				if( $('#recovery_owner').val() ){
+					updateCustomers($('#recovery_owner').val(), {{ page_content.recovery.recovery_customer }});
+				}
+
+				$('#recovery_owner').on('change', function(){
+					if( $(this).val() ) {
+						updateCustomers($(this).val(), $('#recovery_customer').val());
+					}
+				});
+			{% endif %}
+			{% if page_content.current_user.usergroup_id!=1 %}
+				{% if(page_content.recovery) %}
+					updateCustomers({{ page_content.recovery.recovery_owner }}, {{ page_content.recovery.recovery_customer }});
+				{% else %}
+					updateCustomers({{ page_content.current_user.user_id }}, {{ page_content.current_user.user_id }});
+				{% endif %}
+			{% endif %}
+
+
+			// Stampa la scheda in targetDiv con i dati restituiti da get_customer_data
+			var renderUserCard = function(response, targetDiv){
+			if(response.success){
+				var html = '<h5 class="card-title">'+response.data.nicename+'</h5>';
+				if (response.data.nicename != response.data.firstname+' '+response.data.lastname){
+				html += '<p>'+response.data.firstname+' '+response.data.lastname+'</p>';
+				}
+				html += '<p>'+response.data.address+'<br>'+
+						response.data.address_zip+' '+response.data.address_city+
+						' ('+response.data.address_state+') '+response.data.address_country+'</p>';
+
+				if (response.data.vat || response.data.fiscalcode){
+				html += '<p>';
+				if (response.data.vat){ html += 'P.IVA: '+response.data.vat+'<br>'; }
+				if (response.data.fiscalcode){ html += 'C.F.: '+response.data.fiscalcode+'<br>'; }
+				if (response.data.sdi){ html += 'SDI: '+response.data.sdi; }
+				html += '</p>';
+				}
+				html += '<p>Email: <a href="mailto:'+response.data.user_email+'">'+response.data.user_email+'</a><br>'+
+						'Telefono: '+response.data.telephone+' <a href="https://wa.me/'+response.data.telephone.replace(/\\D/g, '')+'" target="_blank"><i class="fab fa-whatsapp whatsapp-icon"></i></a></p>';
+
+				if (response.data.note){
+				html += '<p>Note:<br>'+response.data.note+'</p>';
+				}
+
+				$(targetDiv).html(html);
+			}else{
+				alert('Errore');
+			}
+			};
+
+			//
+			// getCustomerData
+			//
+			var getPartnerData = function(user_id){
+			$('#partner_data').html('<span class="text-muted">Caricamento…</span>');
+			$.ajax({
+				url: '{{ kode_vars.ajax_url }}',
+				type: 'POST',
+				data: {
+				action: 'get_customer_data',
+				user_id: user_id
+				},
+				dataType: 'json',
+				success: function(response){
+				if(!response.success){
+					return $('#partner_data').html('<span class="text-danger">Errore</span>');
+				}
+				var html = '<h5 class="card-title">' + response.data.nicename + '</h5>';
+				if(response.data.firstname || response.data.lastname){
+					html += '<p>' + response.data.firstname + ' ' + response.data.lastname + '</p>';
+				}
+				html += '<p>' + response.data.address + '<br>'
+					+ response.data.address_zip + ' ' + response.data.address_city 
+					+ ' (' + response.data.address_state + ') ' + response.data.address_country 
+					+ '</p>';
+				if(response.data.vat || response.data.fiscalcode){
+					html += '<p>';
+					if(response.data.vat) html += 'P.IVA: ' + response.data.vat + '<br>';
+					if(response.data.fiscalcode) html += 'C.F.: ' + response.data.fiscalcode;
+					html += '</p>';
+				}
+				html += '<p>Email: <a href="mailto:' + response.data.user_email + '">' 
+					+ response.data.user_email + '</a><br>'
+					+ 'Telefono: ' + response.data.telephone 
+					+ ' <a href="https://wa.me/' + response.data.telephone.replace(/\D/g,'') + '" target="_blank">'
+					+ '<i class="fab fa-whatsapp whatsapp-icon"></i></a></p>';
+				$('#partner_data').html(html);
+				},
+				error: function(){
+				$('#partner_data').html('<span class="text-danger">Errore di rete</span>');
+				}
+			});
+			};
+
+			
+			var getCustomerData = function(user_id){
+				if(!$('#recovery_owner').attr('readonly')) {
+					$('#recovery_owner').attr('disabled', true);
+				}
+				if(!$('#recovery_customer').attr('readonly')) {
+					$('#recovery_customer').attr('disabled', true);
+				}
+
+				$.ajax({
+					url: '{{ kode_vars.ajax_url }}',
+					type: "POST",
+					cache: false,
+					data: {
+						'action': 'get_customer_data',
+						'user_id': user_id
+					},
+					dataType: 'json',
+					success: function (response) {
+						if(response.success){
+							var html = '<h5 class="card-title">' + response.data.nicename + '</h5>';
+							if (response.data.nicename != response.data.firstname + ' ' + response.data.lastname) {
+								html += '<p>' + response.data.firstname + ' ' + response.data.lastname + '</p>';
+							}
+							html += '<p>' + response.data.address + '<br>' + response.data.address_zip + ' ' + response.data.address_city + ' (' + response.data.address_state + ') ' + response.data.address_country + '</p>';
+							if (response.data.vat || response.data.fiscalcode) {
+								html += '<p>';
+								if (response.data.vat) {
+									html += 'P.IVA: ' + response.data.vat;
+
+									if (response.data.fiscalcode) {
+										html += '<br>';
+									}
+								}
+								if (response.data.fiscalcode) {
+									html += 'C.F.: ' + response.data.fiscalcode;
+
+									if (response.data.sdi) {
+										html += '<br>';
+									}
+								}
+								if (response.data.sdi) {
+									html += 'SDI: ' + response.data.sdi;
+								}
+								html += '</p>';
+							}
+							//html += '<p>Email: <a href="mailto:' + response.data.user_email + '">' + response.data.user_email + '</a><br>Telefono: ' + response.data.telephone + '</p>';
+							//if (response.data.note) html += '<p>Note:<br>' + response.data.note + '</p>';
+							//html += '<a href="{{ kode_vars.base_url }}utenti/stampa/' + response.data.id + '.pdf?t={{ page_content.timestamp }}" class="btn btn-secondary btn-sm update-timestamp" target="_blank">Stampa</a>'
+							
+							////html += '<p>Email: <a href="mailto:' + response.data.user_email + '">' + response.data.user_email + '</a><br>Telefono: <a href="https://wa.me/' + response.data.telephone.replace(/\D/g, '') + '" target="_blank">' + response.data.telephone + '</a></p>';
+							////if (response.data.note) html += '<p>Note:<br>' + response.data.note + '</p>';
+							////html += '<a href="{{ kode_vars.base_url }}utenti/stampa/' + response.data.id + '.pdf?t={{ page_content.timestamp }}" class="btn btn-secondary btn-sm update-timestamp" target="_blank">Stampa</a>';
+							html += '<p>Email: <a href="mailto:' + response.data.user_email + '">' + response.data.user_email + '</a><br>Telefono: ' + response.data.telephone + ' <a href="https://wa.me/' + response.data.telephone.replace(/\D/g, '') + '" target="_blank"><i class="fab fa-whatsapp whatsapp-icon"></i></a></p>';
+								if (response.data.note) html += '<p>Note:<br>' + response.data.note + '</p>';
+								html += '<a href="{{ kode_vars.base_url }}utenti/stampa/' + response.data.id + '.pdf?t={{ page_content.timestamp }}" class="btn btn-secondary btn-sm update-timestamp" target="_blank">Stampa</a>';
+
+							$('#customer_data').html(html);
+						}
+						else{
+							alert('Errore');
+						}
+					},
+					complete: function(){
+						if(!$('#recovery_owner').attr('readonly')) {
+							$('#recovery_owner').removeAttr('disabled');
+						}
+						if(!$('#recovery_customer').attr('readonly')) {
+							$('#recovery_customer').removeAttr('disabled');
+						}
+					}
+				});
+			};
+			{% if page_content.recovery.recovery_customer %}
+			getCustomerData({{ page_content.recovery.recovery_customer }});
+			{% endif %}
+			{% if page_content.recovery.recovery_owner %}
+			getPartnerData({{ page_content.recovery.recovery_owner }});
+			{% endif %}
+
+			$('#recovery_customer').on('change', function(){
+				if( $(this).val() ) {
+					getCustomerData($(this).val());
+				}
+			});
+			$('#recovery_owner').on('change', function(){
+			if ($(this).val()) {
+				getPartnerData($(this).val());
+			}
+			});
+
+			//
+			// updatePriorities
+			//
+
+			var updatePriorities = function(contract_id, selected_id){
+				if(!$('#contract_id').attr('readonly')) {
+					$('#contract_id').attr('disabled', true);
+				}
+				if(!$('#priority_id').attr('readonly')) {
+					$('#priority_id').attr('disabled', true);
+				}
+
+				$.ajax({
+					url: '{{ kode_vars.ajax_url }}',
+					type: "POST",
+					cache: false,
+					data: {
+						'action': 'get_contract_priorities',
+						'contract_id': contract_id,
+						'selected_id': selected_id
+					},
+					dataType: 'json',
+					success: function (response) {
+						if(response.success){
+							$('#priority_id option').remove();
+							if(response.data.length){
+								$.each(response.data, function(index, key){
+									var selected = '';
+									if(key.selected){
+										selected = 'selected';
+									}
+									$('#priority_id').addClass('asd').append('<option value="' + key.value  + '" ' + selected + '>' + key.label  + '</option>');
+								});
+							}
+						}
+						else{
+							alert('Errore');
+						}
+					},
+					complete: function(){
+						if(!$('#contract_id').attr('readonly')) {
+							$('#contract_id').removeAttr('disabled');
+						}
+						if(!$('#priority_id').attr('readonly')) {
+							$('#priority_id').removeAttr('disabled');
+						}
+					}
+				});
+			};
+
+			if( $('#contract_id').val() ){
+				updatePriorities($('#contract_id').val(), {{ page_content.recovery.priority_id }});
+			}
+
+			$('#contract_id').on('change', function(){
+				if( $(this).val() ) {
+					updatePriorities($(this).val(), $('#priority_id').val());
+				}
+			});
+
+			//
+			// updateDevices
+			//
+
+			var updateDevices = function(dfamily_id, selected_id){
+				if(!$('#dfamily_id').attr('readonly')) {
+					$('#dfamily_id').attr('disabled', true);
+				}
+				if(!$('#device_id').attr('readonly')) {
+					$('#device_id').attr('disabled', true);
+				}
+
+				$.ajax({
+					url: '{{ kode_vars.ajax_url }}',
+					type: "POST",
+					cache: false,
+					data: {
+						'action': 'get_devices',
+						'dfamily_id': dfamily_id,
+						'selected_id': selected_id
+					},
+					dataType: 'json',
+					success: function (response) {
+						if(response.success){
+							$('#device_id option').remove();
+							if(response.data.length){
+								$.each(response.data, function(index, key){
+									var selected = '';
+									if(key.selected){
+										selected = 'selected';
+									}
+									$('#device_id').addClass('asd').append('<option value="' + key.value  + '" ' + selected + '>' + key.label  + '</option>');
+								});
+							}
+						}
+						else{
+							alert('Errore');
+						}
+					},
+					complete: function(){
+						if(!$('#dfamily_id').attr('readonly')) {
+							$('#dfamily_id').removeAttr('disabled');
+						}
+						if(!$('#device_id').attr('readonly')) {
+							$('#device_id').removeAttr('disabled');
+						}
+					}
+				});
+			};
+
+			if( $('#dfamily_id').val() ){
+				updateDevices($('#dfamily_id').val(), {{ page_content.recovery.device_id }});
+			}
+
+			$('#dfamily_id').on('change', function(){
+				if( $(this).val() ) {
+					updateDevices($(this).val(), $('#device_id').val());
+				}
+			});
+
+
+			//
+			// formHasChanged
+			//
+
+			var formHasChanged = false,
+					submitted = false;
+
+			window.onbeforeunload = function (e) {
+				if (formHasChanged && !submitted) {
+					var message = "Le modifiche apportate potrebbero non essere salvate.", e = e || window.event;
+					if (e) {
+						e.returnValue = message;
+					}
+					return message;
+				}
+			};
+
+			$('input, select, textarea').on('change', function(e){
+				formHasChanged = true;
+			});
+
+			$('#page_form').on('submit', function(){
+				submitted = true;
+			});
+
+
+			//
+			// price table
+			//
+
+			var getPrices = function(device_id, priority_id, type_id, recovery_size, reseller_id){
+				if( device_id && priority_id && type_id && recovery_size ){
+					if(!$('#dfamily_id').attr('readonly')) {
+						$('#device_id').attr('disabled', true);
+					}
+					if(!$('#priority_id').attr('readonly')) {
+						$('#priority_id').attr('disabled', true);
+					}
+					if(!$('#type_id').attr('readonly')) {
+						$('#type_id').attr('disabled', true);
+					}
+					if(!$('#recovery_size').attr('readonly')) {
+						$('#recovery_size').attr('disabled', true);
+					}
+
+					$.ajax({
+						url: '{{ kode_vars.ajax_url }}',
+						type: "POST",
+						cache: false,
+						data: {
+							'action': 'get_prices',
+							'device_id': device_id,
+							'priority_id': priority_id,
+							'type_id': type_id,
+							'recovery_size': recovery_size,
+							'reseller_id': reseller_id
+						},
+						dataType: 'json',
+						success: function (response) {
+							if(response.success){
+								$('#price_recovery_owner').val(response.data.reseller);
+								//$('#price_recovery_customer').val(response.data.customer); // popola automaticamente i prezzi lato cliente
+								updatePricesTotal();
+								{% if page_content.recovery %}
+								alert('Tabella prezzi indicativi aggiornata.');
+								{% endif %}
+							}
+							else{
+								alert('Errore');
+							}
+						},
+						complete: function(){
+							if(!$('#dfamily_id').attr('readonly')) {
+								$('#device_id').removeAttr('disabled');
+							}
+							if(!$('#priority_id').attr('readonly')) {
+								$('#priority_id').removeAttr('disabled');
+							}
+							if(!$('#type_id').attr('readonly')) {
+								$('#type_id').removeAttr('disabled');
+							}
+							if(!$('#recovery_size').attr('readonly')) {
+								$('#recovery_size').removeAttr('disabled');
+							}
+						}
+					});
+				}
+			};
+
+			var updatePricesTotal = function(){
+				var totalReseller = 0;
+				var totalCustomer = 0;
+
+				$('.table-responsive input[name$=_owner]').not('#price_total_owner').each(function(){
+					//if( $(this).attr('id')!='price_diagnosis_owner' ) {
+						if ($(this).attr('id') != 'price_discount_owner') {
+							totalReseller = totalReseller + Number($(this).val());
+						} else {
+							totalReseller = totalReseller - Number($(this).val());
+						}
+					//}
+				});
+
+				$('.table-responsive input[name$=_customer]').not('#price_total_customer').each(function(){
+					//if( $(this).attr('id')!='price_diagnosis_customer' ) {
+						if ($(this).attr('id') != 'price_discount_customer') {
+							totalCustomer = totalCustomer + Number($(this).val());
+						} else {
+							totalCustomer = totalCustomer - Number($(this).val());
+						}
+					//}
+				});
+
+				$('#price_total_owner').val(totalReseller.toFixed(2));
+				$('#price_total_customer').val(totalCustomer.toFixed(2));
+			};
+
+			$('#device_id, #priority_id, #type_id, #recovery_size').on('change', function(){
+				getPrices($('#device_id').val(), $('#priority_id').val(), $('#type_id').val(), $('#recovery_size').val(), {% if page_content.current_user.usergroup_id==1 %}$('#recovery_owner').val(){% else %}{{ page_content.current_user.user_id }}{% endif %});
+			});
+			$('.table-responsive input').on('change', function(){
+				updatePricesTotal();
+			});
+
+			//
+			// status
+			//
+
+			/*$('input[name^=recovery_status]').on('change', function(e){
+				var $this = $(this),
+					stop = false;
+
+				$this.closest('ul').find('li').each(function(){
+					if( !$(this).find('input').is($this) ) {
+						if (!stop) {
+							$(this).find('input').prop('checked', true);
+						}
+						else {
+							$(this).find('input').prop('checked', false);
+						}
+					}
+
+					if( $(this).find('input').is($this) ){
+						stop = true;
+					}
+				});
+			});*/
+
+			{% if page_content.recovery %}
+			//
+			// pdf-recreate
+			//
+
+			$('.pdf-recreate').on('click', function(e){
+				e.preventDefault();
+
+				var $this = $(this);
+
+				$this.prepend('<span class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>');
+
+				$.ajax({
+					url: '{{ kode_vars.ajax_url }}',
+					type: "POST",
+					cache: false,
+					data: {
+						'action': 'get_recreate_pdf',
+						'attachment_id': $this.data('id'),
+						'attachment_type': $this.data('type')
+					},
+					dataType: 'json',
+					success: function (response) {
+						if(response.success){
+							alert('Il modello verrà rigenerato a breve. Attendere qualche istante.');
+						}
+						else{
+							alert('Errore');
+						}
+					},
+					complete: function(){
+						let timeStampInMs = window.performance && window.performance.now && window.performance.timing && window.performance.timing.navigationStart ? window.performance.now() + window.performance.timing.navigationStart : Date.now();
+						timeStampInMs = parseInt(timeStampInMs / 1000);
+
+						$('a.update-timestamp').each(function() {
+							let $this = $(this);
+							let newHref = $this.attr('href').split('?')[0] + '?t=' + timeStampInMs;
+
+							$this.attr('href', newHref);
+						});
+						$this.find('.spinner-border').remove();
+					}
+				});
+			});
+
+
+			//
+			// pdf-send
+			//
+
+			$('.pdf-send').on('click', function(e){
+				e.preventDefault();
+
+				var $this = $(this);
+
+				$this.prepend('<span class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>');
+
+				$.ajax({
+					url: '{{ kode_vars.ajax_url }}',
+					type: "POST",
+					cache: false,
+					data: {
+						'action': 'get_send_pdf',
+						'recovery_id': {{ page_content.recovery.recovery_id }},
+						'send': $this.data('send')
+					},
+					dataType: 'json',
+					success: function (response) {
+						if(response.success){
+							if(response.data[0]){
+								var date = new Date(response.data[0]);
+
+								$('#' + $this.data('target') + '_sent_date').text(date.getDate() + '/' + (date.getMonth()+1) + '/' +date.getFullYear());
+							}
+							alert('Email inviata');
+						}
+						else{
+							if(response.data) {
+								alert('Errore: ' + response.data);
+							}
+							else{
+								alert('Errore');
+							}
+						}
+					},
+					complete: function(){
+						$this.find('.spinner-border').remove();
+					}
+				});
+			});
+			{% endif %}
+
+			//
+			// Manumission price
+			//
+
+			$('#recovery_manipulation').on('change', function(){
+				if ($(this).val()==1) {
+					$('#price_manumission_owner').val('80.00');
+					$('#price_manumission_customer').val('80.00');
+				}
+				else {
+					$('#price_manumission_owner').val('0.00');
+					$('#price_manumission_customer').val('0.00');
+				}
+				updatePricesTotal();
+				{% if page_content.recovery %}
+				alert('Tabella prezzi aggiornata.');
+				{% endif %}
+			});
+
+			//
+			// Hide diskformat
+			//
+
+			var hideDiskformat = function () {
+				if ($('#dfamily_id').val()==2 || $('#dfamily_id').val()==3) {
+					$('#diskformat_id').removeAttr('required').val('');
+					$('#field_diskformat_id').hide();
+				}
+				else {
+					$('#diskformat_id').attr('required', '');
+					$('#field_diskformat_id').show();
+				}
+			};
+
+			hideDiskformat();
+
+			$('#dfamily_id').on('change', function(){
+				hideDiskformat();
+			});
+		});
+
+		// Example starter JavaScript for disabling form submissions if there are invalid fields
+		(function() {
+			'use strict';
+			window.addEventListener('load', function() {
+				// Fetch all the forms we want to apply custom Bootstrap validation styles to
+				var forms = document.getElementsByClassName('needs-validation');
+				// Loop over them and prevent submission
+				var validation = Array.prototype.filter.call(forms, function(form) {
+					form.addEventListener('submit', function(event) {
+						if (form.checkValidity() === false) {
+							event.preventDefault();
+							event.stopPropagation();
+							alert('Compilare tutti i campi obbligatori');
+						}
+						form.classList.add('was-validated');
+					}, false);
+				});
+			}, false);
+		})();
+		// Funzione per aggiornare il timestamp
+		function updateTimestamp() {
+			let timeStampInMs = window.performance && window.performance.now && window.performance.timing && window.performance.timing.navigationStart ? window.performance.now() + window.performance.timing.navigationStart : Date.now();
+			timeStampInMs = parseInt(timeStampInMs / 1000);
+
+			$('a.update-timestamp').each(function() {
+				let $this = $(this);
+				let newHref = $this.attr('href').split('?')[0] + '?t=' + timeStampInMs;
+				$this.attr('href', newHref);
+			});
+		}
+
+		// Gestione del click sul pulsante per rigenerare il modello
+		$('.regenerate-model').on('click', function(e) {
+			e.preventDefault();
+
+			var $this = $(this);
+			$this.prepend('<span class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>');
+
+			$.ajax({
+				url: 'your-url-here', // Sostituisci con l'URL corretto
+				method: 'POST',
+				data: {
+					// I tuoi dati qui
+				},
+				success: function(response) {
+					if (response.success) {
+						alert('Il modello verrà rigenerato a breve. Attendere qualche istante.');
+					} else {
+						alert('Errore');
+					}
+				},
+				complete: function() {
+					updateTimestamp();
+					$this.find('.spinner-border').remove();
+				}
+			});
+		});
+
+		// Gestione del click sul pulsante per inviare il PDF
+		$('.pdf-send').on('click', function(e) {
+			e.preventDefault();
+
+			var $this = $(this);
+			$this.prepend('<span class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>');
+
+			$.ajax({
+				url: 'your-url-here', // Sostituisci con l'URL corretto
+				method: 'POST',
+				data: {
+					// I tuoi dati qui
+				},
+				success: function(response) {
+					if (response.success) {
+						alert('PDF inviato con successo.');
+					} else {
+						alert('Errore nell\'invio del PDF.');
+					}
+				},
+				complete: function() {
+					$this.find('.spinner-border').remove();
+				}
+			});
+		});
+
+		$(document).ready(function() {
+			var type = $(this).parent().attr('data-type');
+			var decimals = 0; // Assicurati che 'decimals' sia definito
+
+			var showMillisec = false;
+			var showMicrosec = false;
+			var timeFormat = 'HH:mm:ss';
+			var hourMax = 23;
+
+			// check for decimal places of seconds
+			if (decimals > 0 && type.indexOf('time') !== -1) {
+				if (decimals > 3) {
+					showMillisec = true;
+					showMicrosec = true;
+					timeFormat = 'HH:mm:ss.lc';
+				} else {
+					showMillisec = true;
+					timeFormat = 'HH:mm:ss.l';
+				}
+			}
+			if (type === 'time') {
+				hourMax = 99;
+			}
+			Functions.addDatepicker($(this), type, {
+				showMillisec: showMillisec,
+				showMicrosec: showMicrosec,
+				timeFormat: timeFormat,
+				hourMax: hourMax
+			});
+
+			// Add a tip regarding entering MySQL allowed-values
+			// for TIME and DATE data-type
+			if ($(this).hasClass('timefield')) {
+				Functions.tooltip($(this), 'input', Messages.strMysqlAllowedValuesTipTime);
+			} else if ($(this).hasClass('datefield')) {
+				Functions.tooltip($(this), 'input', Messages.strMysqlAllowedValuesTipDate);
+			}
+		});
+	</script>
+
+
+<style>
+    .whatsapp-icon {
+        color: #25D366; /* verde WhatsApp */
+        font-size: 20px; /* Dimensione dell'icona */
+        margin-left: 5px; /* Spazio tra il numero e l'icona */
+    }
+</style>
+{% endblock %}
+
+

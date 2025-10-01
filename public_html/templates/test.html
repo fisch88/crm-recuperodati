@@ -1,0 +1,14 @@
+# Creazione del file test.html ispirato dalla struttura della pagina recovery-list.html
+test_html_content = """
+{% extends "partials/layout.html" %}
+
+{% block content %}
+
+    <div class="page-list">
+        <div class="text-right mb-4">
+            <h1>Test della funzione now()</h1>
+            <p>La data e l'ora attuale sono: {{ now() }}</p>
+        </div>
+    </div>
+
+{% endblock %}

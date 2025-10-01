@@ -1,0 +1,464 @@
+{% extends "partials/layout.html" %}
+
+{% block content %}
+	<h2 class="mb-4">
+		{{ page_content.recovery.recovery_no }}
+	</h2>
+
+	<div class="row mb-4">
+		<div class="col-12 col-lg-6"><small>
+			{% if page_content.recovery.recovery_created %}
+			Creato il:
+			{{ page_content.recovery.recovery_created | date("d/m/Y H:i:s") }}
+			{% endif %}
+		</small></div>
+		<div class="col-12 col-lg-6 text-lg-right"><small>
+			{% if page_content.recovery.recovery_modified %}
+			Ultima modifica:
+			{{ page_content.recovery.recovery_modified | date("d/m/Y H:i:s") }}
+			{% endif %}
+		</small></div>
+	</div>
+	<div class="row">
+		{% if page_content.recovery.status_list %}
+			<div class="col-12 col-lg-4 order-lg-2">
+				<ul class="list-group mb-3">
+					{%for status in page_content.recovery.status_list %}
+						{% if status.id!=12 %}
+							<li class="list-group-item{% if status.date and not status.active %} list-group-item-light{% endif %}{% if status.active and status.id!=10 and status.id!=11 %} list-group-item-success{% endif %}{% if status.active and (status.id==10 or status.id==11) %} list-group-item-danger{% endif %} d-flex justify-content-between align-items-center">
+								<span>{{ status.label }}</span>
+									{% if status.date is not empty and status.date|date(false) is not null %}
+										<span class="badge badge-light badge-pill">{{ status.date | date("d/m/Y H:i") }}</span>
+									{% endif %}
+							</li>
+						{% endif %}
+					{% endfor %}
+				</ul>
+			</div>
+		{% endif %}
+		<div class="col-12{% if page_content.recovery %} col-lg-9 col-xl-8 order-lg-1{% endif %}">
+			<ul class="nav nav-tabs" id="myTab" role="tablist">
+				<li class="nav-item">
+					<a class="nav-link active" id="associazione-tab" data-toggle="tab" href="#associazione" role="tab" aria-controls="associazione" aria-selected="true">Associazione</a>
+				</li>
+				<li class="nav-item">
+					<a class="nav-link" id="composizione-tab" data-toggle="tab" href="#composizione" role="tab" aria-controls="composizione" aria-selected="false">Composizione</a>
+				</li>
+				{% if page_content.recovery.price_public %}
+				<li class="nav-item">
+					<a class="nav-link" id="prezzi-tab" data-toggle="tab" href="#prezzi" role="tab" aria-controls="prezzi" aria-selected="false">Prezzi</a>
+				</li>
+				{% endif %}
+				<li class="nav-item">
+					<a class="nav-link" id="questionario-tab" data-toggle="tab" href="#questionario" role="tab" aria-controls="questionario" aria-selected="false">Questionario</a>
+				</li>
+				<li class="nav-item">
+					<a class="nav-link" id="contratti-tab" data-toggle="tab" href="#contratti" role="tab" aria-controls="contratti" aria-selected="false">Preventivo e contratti</a>
+				</li>
+				<li class="nav-item">
+					<a class="nav-link" id="file-tab" data-toggle="tab" href="#file" role="tab" aria-controls="file" aria-selected="false">File</a>
+				</li>
+			</ul>
+			<div class="tab-content" id="myTabContent">
+				<div class="tab-pane fade show active" id="associazione" role="tabpanel" aria-labelledby="associazione-tab">
+					<fieldset class="mt-4">
+						<legend class="mb-4">Associazione</legend>
+						<div class="card">
+							<div class="card-header">
+								Dettagli partner
+							</div>
+							<div class="card-body">
+								<h5 class="card-title">{{ page_content.recovery.reseller.nicename|raw }}</h5>
+								<p>{{ page_content.recovery.reseller.firstname|raw }} {{ page_content.recovery.reseller.lastname|raw }}</p>
+								<p>{{ page_content.recovery.reseller.address|raw }}<br>{{ page_content.recovery.reseller.address_zip|raw }} {{ page_content.recovery.reseller.address_city|raw }} ({{ page_content.recovery.reseller.address_state|raw }}) {{ page_content.recovery.reseller.address_country|raw }}</p>
+								<p>Email: <a href="mailto:{{ page_content.recovery.reseller.user_email }}">{{ page_content.recovery.reseller.user_email|raw }}</a><br>Telefono: {{ page_content.recovery.reseller.telephone|raw }}</p>
+
+							</div>
+						</div>
+					</fieldset>
+				</div>
+				<div class="tab-pane fade" id="composizione" role="tabpanel" aria-labelledby="composizione-tab">
+					<fieldset class="mt-4">
+						<legend class="mb-4">Composizione</legend>
+						<div class="card mb-4">
+							<div class="card-header">
+								Contratto
+							</div>
+							<div class="card-body">
+								<div class="row">
+									<div class="col-12 col-lg-6 mb-3">
+										<strong class="d-inline-block mb-2">Tipo contratto</strong><br>
+										{{ page_content.recovery.contract_name }}
+									</div>
+									<div class="col-12 col-lg-6 mb-3">
+										<strong class="d-inline-block mb-2">Priorità contratto</strong><br>
+										{{ page_content.recovery.priority_name }}
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="card mb-4">
+							<div class="card-header">
+								Supporto
+							</div>
+							<div class="card-body">
+								<div class="row">
+									<div class="col-12 col-lg-6 mb-3">
+										<strong class="d-inline-block mb-2">Famiglia supporto</strong><br>
+										{{ page_content.recovery.dfamily_name }}
+									</div>
+									<div class="col-12 col-lg-6 mb-3">
+										<strong class="d-inline-block mb-2">Tipo supporto</strong><br>
+										{{ page_content.recovery.device_name }}
+									</div>
+									<div class="col-12 col-lg-6 mb-3">
+										<strong class="d-inline-block mb-2">Dimensione supporto</strong><br>
+										{{ page_content.recovery.recovery_size }} GB
+									</div>
+									<div class="col-12 col-lg-6 mb-3">
+										<strong class="d-inline-block mb-2">Supporto manomesso</strong><br>
+										{% if page_content.recovery.recovery_manipulation==1 %}
+											Sì
+										{% endif %}
+										{% if page_content.recovery.recovery_manipulation!=1 %}
+											No
+										{% endif %}
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="card mb-4">
+							<div class="card-header">
+								Recupero
+							</div>
+							<div class="card-body">
+								<div class="row">
+									<div class="col-12 col-lg-6 mb-3">
+										<strong class="d-inline-block mb-2">Tipo di recupero</strong><br>
+										{{ page_content.recovery.type_name }}
+									</div>
+								</div>
+							</div>
+						</div>
+					</fieldset>
+				</div>
+				{% if page_content.recovery.price_public %}
+				<div class="tab-pane fade" id="prezzi" role="tabpanel" aria-labelledby="prezzi-tab">
+					<fieldset class="mt-4">
+						<legend class="mb-4">Prezzi</legend>
+						<div class="card mb-4">
+							<div class="card-header">
+								Prezzi
+							</div>
+							<div class="card-body">
+								<div class="table-responsive">
+									<table class="table table-bordered table-striped">
+										<thead class="thead-light">
+											<tr>
+												<th>Descrizione</th>
+												<th class="text-center" width="200">Prezzo</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr>
+												<td>Diagnosi</td>
+												<td class="text-right">
+													{{ page_content.recovery.price_diagnosis_customer }} &euro;
+												</td>
+											</tr>
+											<tr>
+												<td>Recupero</td>
+												<td class="text-right">
+													{{ page_content.recovery.price_recovery_customer }} &euro;
+												</td>
+											</tr>
+											<tr>
+												<td>Manomissione</td>
+												<td class="text-right">
+													{{ page_content.recovery.price_manumission_customer }} &euro;
+												</td>
+											</tr>
+											<tr>
+												<td>Priorità</td>
+												<td class="text-right">
+													{{ page_content.recovery.price_priority_customer }} &euro;
+												</td>
+											</tr>
+											{% if page_content.recovery.price_discount_customer>0 %}
+											<tr>
+												<td>Sconto</td>
+												<td class="text-right">
+													{{ page_content.recovery.price_discount_customer }} &euro;
+												</td>
+											</tr>
+											{% endif %}
+											<tr>
+												<td><strong class="d-inline-block mb-2">Totale *</strong></td>
+												<td class="text-right">
+													<strong class="d-inline-block mb-2">{{ page_content.recovery.price_total_customer }} &euro;</strong>
+												</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+								<small>
+									Tutti i prezzi sono IVA esclusa<br>* In caso di recupero negativo il prezzo addebitato sarà di {{ page_content.recovery.price_diagnosis_customer }} &euro;
+								</small>
+							</div>
+						</div>
+					</fieldset>
+				</div>
+				{% endif %}
+				<div class="tab-pane fade" id="questionario" role="tabpanel" aria-labelledby="questionario-tab">
+					<fieldset class="mt-4">
+						<legend class="mb-4">Questionario</legend>
+						<div class="card mb-4">
+							<div class="card-header">
+								Dispositivo
+							</div>
+							<div class="card-body">
+								<div class="row">
+									<div class="col-12 col-lg-4 mb-3">
+										<strong class="d-inline-block mb-2">Produttore</strong><br>
+										{{ page_content.recovery.brand_name|raw }}
+									</div>
+									<div class="col-12 col-lg-4 mb-3">
+										<strong class="d-inline-block mb-2">Modello</strong><br>
+										{{ page_content.recovery.model_name|raw }}
+									</div>
+									<div class="col-12 col-lg-4 mb-3">
+										<strong class="d-inline-block mb-2">S/N</strong><br>
+										{{ page_content.recovery.recovery_sn|raw }}
+									</div>
+									<div class="col-12 col-lg-6 mb-3">
+										<strong class="d-inline-block mb-2">Sistema operativo</strong><br>
+										{{ page_content.recovery.os_name|raw }}
+									</div>
+									<div class="col-12 col-lg-6 mb-3">
+										<strong class="d-inline-block mb-2">Formato disco</strong><br>
+										{{ page_content.recovery.diskformat_name|raw }}
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="card mb-4">
+							<div class="card-header">
+								Malfunzionamento
+							</div>
+							<div class="card-body">
+								<div class="row">
+									<div class="col-12 mb-3">
+										<strong class="d-inline-block mb-2">Tipo di malfunzionamento</strong><br>
+										{% for issue in page_content.recovery.issues %}
+											{{ issue.issue_name|raw }}{% if not loop.last %}, {% endif %}
+										{% endfor %}
+									</div>
+									<div class="col-12 mb-3">
+										<strong class="d-inline-block mb-2">Malfunzionamento (quando e in che circostanze)</strong><br>
+										{{ page_content.recovery.recovery_malfunction|raw }}
+									</div>
+									<div class="col-12 mb-3">
+										<strong class="d-inline-block mb-2">Eventuali tentativi già effettuati</strong><br>
+										{{ page_content.recovery.recovery_attempts|raw }}
+									</div>
+									<div class="col-12 mb-3">
+										<strong class="d-inline-block mb-2">Dati più importanti da recuperare</strong><br>
+										{{ page_content.recovery.recovery_important_data|raw }}
+									</div>
+									{% if page_content.recovery.recovery_other_info %}
+									<div class="col-12 mb-3">
+										<strong class="d-inline-block mb-2">Ulteriori informazioni</strong><br>
+										{{ page_content.recovery.recovery_other_info|raw }}
+									</div>
+								</div>
+								{% endif %}
+							</div>
+						</div>
+					</fieldset>
+				</div>
+				<div class="tab-pane fade" id="contratti" role="tabpanel" aria-labelledby="contratti-tab">
+					<fieldset class="mt-4">
+						<legend class="mb-4">Preventivo e contratti</legend>
+						<div class="card mb-4">
+							<div class="card-header">
+								Contratto
+							</div>
+							<div class="card-body">
+								<div class="row">
+									<div class="col-12 col-lg-6 mb-3">
+										<strong class="d-inline-block mb-2">Modello</strong><br>
+										<div class="btn-group btn-group-sm" role="group">
+											<a href="{{ kode_vars.base_url }}recupero/download/{{ page_content.recovery.recovery_id }}/customer_pdf.pdf?t={{ page_content.timestamp }}" class="btn btn-primary" target="_blank">Scarica</a>
+										</div>
+									</div>
+									<div class="col-12 col-lg-6 mb-3">
+										{% if page_content.recovery.customer_pdf_sent %}
+										<strong class="d-inline-block mb-2">Inviato il</strong><br>
+										{{ page_content.recovery.customer_pdf_sent | date("d/m/Y") }}
+										{% endif %}
+									</div>
+									<div class="col-12 col-lg-12 mb-3">
+										{% if page_content.recovery.customer_signed %}
+										<strong class="d-inline-block mb-2">Scansione contratto firmato</strong><br>
+										<ul class="list-group list-group-flush">
+											{% for attachment in page_content.recovery.customer_signed %}
+											<li class="list-group-item">
+												<a href="{{ kode_vars.base_url }}download/{{ attachment.id }}/{{ attachment.name }}?t={{ page_content.timestamp }}" target="_blank">{{ attachment.name }}</a>
+											</li>
+											{% endfor %}
+										</ul>
+										{% endif %}
+									</div>
+									<div class="col-12 col-lg-6 mb-3">
+										{% if page_content.recovery.customer_signed_by %}
+										<strong class="d-inline-block mb-2">Firmato da</strong><br>
+										{{ page_content.recovery.customer_signed_by }}
+										{% endif %}
+									</div>
+									<div class="col-12 col-lg-6 mb-3">
+										{% if page_content.recovery.customer_signed_on %}
+										<strong class="d-inline-block mb-2">Firmato il</strong><br>
+										{{ page_content.recovery.customer_signed_on | date("d/m/Y") }}
+										{% endif %}
+									</div>
+								</div>
+							</div>
+						</div>
+						{% if page_content.recovery.status_id not in [1, 2, 3, 4] %}
+							<div class="card mb-4">
+								<div class="card-header">
+									Preventivo
+								</div>
+								<div class="card-body">
+									<div class="row">
+										<div class="col-12 col-lg-6 mb-3">
+											<strong class="d-inline-block mb-2">Modello</strong><br>
+											<div class="btn-group btn-group-sm" role="group">
+												<a href="{{ kode_vars.base_url }}recupero/download/{{ page_content.recovery.recovery_id }}/quote_pdf.pdf?t={{ page_content.timestamp }}" class="btn btn-primary" target="_blank">Scarica</a>
+											</div>
+										</div>
+										<div class="col-12 col-lg-6 mb-3">
+											{% if page_content.recovery.quote_pdf_sent %}
+											<strong class="d-inline-block mb-2">Inviato il</strong><br>
+											{{ page_content.recovery.quote_pdf_sent | date("d/m/Y") }}
+											{% endif %}
+										</div>
+										<div class="col-12 col-lg-12 mb-3">
+											{% if page_content.recovery.quote_signed %}
+											<strong class="d-inline-block mb-2">Scansione preventivo firmato</strong><br>
+											<ul class="list-group list-group-flush">
+												{% for attachment in page_content.recovery.quote_signed %}
+												<li class="list-group-item">
+													<a href="{{ kode_vars.base_url }}download/{{ attachment.id }}/{{ attachment.name }}?t={{ page_content.timestamp }}" target="_blank">{{ attachment.name }}</a>
+												</li>
+												{% endfor %}
+											</ul>
+											{% endif %}
+										</div>
+										<div class="col-12 col-lg-6 mb-3">
+											{% if page_content.recovery.quote_signed_by %}
+											<strong class="d-inline-block mb-2">Firmato da</strong><br>
+											{{ page_content.recovery.quote_signed_by }}
+											{% endif %}
+										</div>
+										<div class="col-12 col-lg-6 mb-3">
+											{% if page_content.recovery.quote_signed_on %}
+											<strong class="d-inline-block mb-2">Firmato il</strong><br>
+											{{ page_content.recovery.quote_signed_on | date("d/m/Y") }}
+											{% endif %}
+										</div>
+									</div>
+								</div>
+							</div>
+						{% endif %}
+					</fieldset>
+				</div>
+				<div class="tab-pane fade" id="file" role="tabpanel" aria-labelledby="file-tab">
+					<fieldset class="mt-4">
+						<legend class="mb-4">File</legend>
+						<div class="card mb-4">
+							<div class="card-header">
+								Documenti logistici
+							</div>
+							<div class="card-body">
+								<div class="row">
+									<div class="col-12 col-lg-12 mb-3">
+										{% if page_content.recovery.attachment_shipping_1 %}
+										<strong class="d-inline-block mb-2">DDT di ritiro</strong><br>
+										<ul class="list-group list-group-flush">
+											{% for attachment in page_content.recovery.attachment_shipping_1 %}
+											<li class="list-group-item">
+												<a href="{{ kode_vars.base_url }}download/{{ attachment.id }}/{{ attachment.name }}?t={{ page_content.timestamp }}" target="_blank">{{ attachment.name }}</a>
+											</li>
+											{% endfor %}
+										</ul>
+										{% endif %}
+									</div>
+									<div class="col-12 col-lg-12 mb-3">
+										{% if page_content.recovery.attachment_shipping_2 %}
+										<strong class="d-inline-block mb-2">DDT di consegna</strong><br>
+										<ul class="list-group list-group-flush">
+											{% for attachment in page_content.recovery.attachment_shipping_2 %}
+											<li class="list-group-item">
+												<a href="{{ kode_vars.base_url }}download/{{ attachment.id }}/{{ attachment.name }}?t={{ page_content.timestamp }}" target="_blank">{{ attachment.name }}</a>
+											</li>
+											{% endfor %}
+										</ul>
+										{% endif %}
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="card mb-4">
+							<div class="card-header">
+								Altro
+							</div>
+							<div class="card-body">
+								<div class="row">
+									<div class="col-12 col-lg-12 mb-3">
+										{% if page_content.recovery.attachment_report %}
+										<strong class="d-inline-block mb-2">Rapporto</strong><br>
+										<ul class="list-group list-group-flush">
+											{% for attachment in page_content.recovery.attachment_report %}
+											<li class="list-group-item">
+												<a href="{{ kode_vars.base_url }}download/{{ attachment.id }}/{{ attachment.name }}?t={{ page_content.timestamp }}" target="_blank">{{ attachment.name }}</a>
+											</li>
+											{% endfor %}
+										</ul>
+										{% endif %}
+									</div>
+									<div class="col-12 col-lg-12 mb-3">
+										{% if page_content.recovery.attachment_other %}
+										<strong class="d-inline-block mb-2">Altro</strong><br>
+										<ul class="list-group list-group-flush">
+											{% for attachment in page_content.recovery.attachment_other %}
+											<li class="list-group-item">
+												<a href="{{ kode_vars.base_url }}download/{{ attachment.id }}/{{ attachment.name }}?t={{ page_content.timestamp }}" target="_blank">{{ attachment.name }}</a>
+											</li>
+											{% endfor %}
+										</ul>
+										{% endif %}
+									</div>
+									<div class="col-12 col-lg-12 mb-3">
+  {% if page_content.recovery.attachment_filelist %}
+  <strong class="d-inline-block mb-2">Filelist</strong>
+  <ul class="list-group list-group-flush">
+    {% for attachment in page_content.recovery.attachment_filelist %}
+    <li class="list-group-item">
+      <a href="{{ kode_vars.base_url }}download/{{ attachment.id }}/{{ attachment.name }}?t={{ page_content.timestamp }}"
+         target="_blank">{{ attachment.name }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+
+								</div>
+							</div>
+						</div>
+					</fieldset>
+				</div>
+			</div>
+		</div>
+	</div>
+{% endblock %}
